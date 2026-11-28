@@ -33,3 +33,15 @@ Daily log: [2026-11-29_ai.md](../../daily/2026-11-29_ai.md) (TASK-20261129-carto
 - Artifacts `/sfs/stage2/artifacts/EXP-2026-11-29-01-cartosat-mix-train/` (code not under git). Env `/sfs/envs/yolo_models`. GPU 1 × L40S.
 - Container memory limit ~205 GB: the first build_mix run (15 scenes in parallel, ~13 GB each) was OOM-killed (exit 137); rerun with 4 workers.
   Training uses cache=False (RAM cache would be ~94 GB per run).
+
+## Execution
+
+- 02:0x IST `WORKERS=4 code/build_mix.py` → `data/mix` (exit 0): train 27,728 tiles = UP42 train 19,421 (v4 as built) + UP42 old-test 2,993
+  (1,435 object + 773 background tiles, repeated) + CartoSat objects 1,604 (401 tiles × 4) + CartoSat background 3,710; val 2,025 CartoSat tiles
+  (4,538 instances). CartoSat training instances: vehicle 5,020, smallvehicle 1,940, arty 220, camo 148, missile 36, radar 8 (tiles × repeats).
+  `state/mix_summary.json`, `logs/build_mix.log`.
+- Smoke (1 epoch, 1 % fraction, v4 y8m init): labels load, 0 corrupt, val 2,025 tiles in ~12 s.
+- 02:11 IST three detached lanes (`setsid nohup code/run_pipeline.sh baseline|laneA|laneB`, log `logs/pipeline.log`):
+  laneA `y11l_ft` (v4 y11l best.pt, batch 12, 15 epochs, patience 6, lr0 0.000375, warmup 1) → `y11l_full` (DOTA yolo11l-obb, v4 recipe 45 / 15);
+  laneB `y8m_ft` (v4 y8m best.pt, batch 16, lr0 0.0005) → ens_ft → `y8m_full` → ens_full; baseline: test tiles (10 scenes, 10,746 tiles) →
+  v4 y11l / y8m / ens, v2 ens, v3 y11l raw TTA → sets → score10 (strict + doc).
