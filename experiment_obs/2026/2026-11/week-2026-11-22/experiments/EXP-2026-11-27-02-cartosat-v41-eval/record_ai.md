@@ -110,3 +110,6 @@ All on ALL scope, IoU 0.3, doc rule, from the same prediction sets; code in the 
 - **Training-scene selection, final proposal (11:32 IST 2026-11-28, labels v4.2;** camo allowed by the researcher): 268807111, 268895121, 42SXB, 268895161,
   268329211. v4 on the whole all-Delete scenes (`alldelete/`): 268807111 labelled cells P 14.2 (235 FP on 59 GT, civilian traffic around one
   military vehicle park), 268895121 R 24.5. Reduced 8-scene test (1,554 GT): v4_ens MICRO 51.7 (P 52.8 / R 50.6), EXCL 27.2. Daily entry of 11:32 IST.
+- **Feasibility on v5 (2026-11-29 01:49 IST):** the 5 proposed scenes are all `completed` in cartosat_test v5 → usable without the labelled-cells exception: 1,061 objects outside
+  Delete, 244.5 km², 401 object tiles; radar 1 / missile 5 only. No overlap with the 10 remaining CartoSat test scenes; 268895121 covers UP42 main-test scene 22FEB11061659
+  (53 / 54 objects). Remaining CartoSat test: 2,872 scored (radar 14, missile 30, arty 6). `code/train_feasibility_v5.py`, `reports/cartosat_v5_train_feasibility.md`.
