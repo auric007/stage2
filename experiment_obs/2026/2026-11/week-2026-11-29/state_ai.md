@@ -3,3 +3,4 @@
 Author: AI agent (Claude). Human companion: [state.md](state.md).
 
 - 2026-11-29 01:49 IST: CartoSat 5-scene training proposal is feasible on cartosat_test v5 (all completed; 1,061 objects; no CartoSat test overlap; 268895121 overlaps one UP42 main-test scene). [2026-11-29_ai.md](daily/2026-11-29_ai.md).
+- 2026-11-29 04:22 IST: EXP-2026-11-29-01 running — CartoSat 10-scene bar = v4_ens MICRO F1 53.1 (STRICT, IoU 0.3); y8m_ft / y11l_ft training, then hard-negative variants (y8m_hn / y11l_hn), then DOTA-init full runs. [record](experiments/EXP-2026-11-29-01-cartosat-mix-train/record_ai.md).

@@ -45,3 +45,29 @@ Daily log: [2026-11-29_ai.md](../../daily/2026-11-29_ai.md) (TASK-20261129-carto
   laneA `y11l_ft` (v4 y11l best.pt, batch 12, 15 epochs, patience 6, lr0 0.000375, warmup 1) → `y11l_full` (DOTA yolo11l-obb, v4 recipe 45 / 15);
   laneB `y8m_ft` (v4 y8m best.pt, batch 16, lr0 0.0005) → ens_ft → `y8m_full` → ens_full; baseline: test tiles (10 scenes, 10,746 tiles) →
   v4 y11l / y8m / ens, v2 ens, v3 y11l raw TTA → sets → score10 (strict + doc).
+- 04:22 IST round 2 (`code/run_lanes2.sh`; the laneA / laneB bash parents of run_pipeline.sh were stopped, their y11l_ft / y8m_ft trainings keep
+  running and are adopted by the new lanes; the baseline lane is unchanged):
+  - `prep`: after BASELINE END, `code/mine_hn.py` runs v4 y8m + y11l (1024, no TTA, conf ≥ 0.20) on all 4,111 CartoSat training tiles and scores each
+    tile's false alarms (h_bg = summed confidence of boxes with IoU < 0.10 to every tile GT and covering < 30 % of every annotated scene object, incl.
+    objects cut by the tile edge; h_cls = class confusions at IoU ≥ 0.30; mean of the two models) → `state/hardneg.json`; then
+    `TAG=hn K_OBJ=8 HN_A=1 HN_MAX=3 code/build_variant.py` → `data/mix_hn` (UP42 + val unchanged; CartoSat object tiles × 8, every tile +1 repeat
+    per 1.0 of summed false-alarm confidence, max +3).
+  - laneA2: adopt y11l_ft → ens_ft → `y11l_hn` (v4 y11l init, mix_hn, same schedule as y11l_ft) → ens_hn → y11l_full → ens_full.
+  - laneB2: adopt y8m_ft → `y8m_hn` (v4 y8m init, mix_hn) → y8m_full. The DOTA-init full runs (~16–25 h each with two jobs on the GPU) moved behind the CartoSat-focused runs.
+  - Mining smoke (CPU, 40 tiles of 268807111): 37 / 40 tiles have v4 false alarms (h_bg median 0.79); the scene-level check changed few tiles
+    (edge-cut objects are a small part). Visual check of two dense tiles: false alarms sit on rubble, lumber yards, roofs and road cars
+    (some may be unannotated civilian cars).
+  - Control variant built: `TAG=k8 K_OBJ=8 HN_A=0` → `data/mix_k8` (CartoSat object tiles × 8, no hard-negative weighting; 29,332 train tiles), not yet trained.
+  - `code/train_mix.py` gained `DATA=` (default data/mix/data.yaml, so the running jobs and the full runs are unchanged).
+
+## Results so far (STRICT, IoU 0.3, per-class best-F1 operating points on the 10 test scenes; `reports/score10_strict.md`)
+
+| set | MICRO(7) P / R / F1 | MACRO(7) | vehicle | smallvehicle | camo | missile | tank | radar | arty | aerial |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| v4_ens | 55.4 / 50.9 / 53.1 | 30.9 | 59.8 | 51.9 | 35.4 | 6.3 | 32.7 | 23.5 | 6.8 | 60.6 |
+| v4_y11l | 51.6 / 50.7 / 51.1 | 30.4 | 58.6 | 49.8 | 36.3 | 5.0 | 28.3 | 26.1 | 8.5 | 77.8 |
+| v2_ens | 50.0 / 50.0 / 50.0 | 28.8 | 56.3 | 52.4 | 30.2 | 9.9 | 23.0 | 28.6 | 1.1 | 0.0 |
+| v4_y8m | 53.2 / 47.1 / 50.0 | 29.8 | 55.1 | 48.3 | 23.3 | 11.5 | 35.0 | 35.3 | 0.0 | 58.8 |
+
+Missile reaches P ≥ 30 % in none of the baselines. Fine-tune val mAP50 (10 test scenes, tiles): y8m_ft 0.304 / 0.312 / 0.262 / 0.278 / 0.295 (epochs 1–5);
+y11l_ft 0.267 / 0.294 / 0.303 (epochs 1–3).
