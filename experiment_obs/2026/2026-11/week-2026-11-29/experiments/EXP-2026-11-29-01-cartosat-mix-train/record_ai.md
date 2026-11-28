@@ -57,7 +57,14 @@ Daily log: [2026-11-29_ai.md](../../daily/2026-11-29_ai.md) (TASK-20261129-carto
   - Mining smoke (CPU, 40 tiles of 268807111): 37 / 40 tiles have v4 false alarms (h_bg median 0.79); the scene-level check changed few tiles
     (edge-cut objects are a small part). Visual check of two dense tiles: false alarms sit on rubble, lumber yards, roofs and road cars
     (some may be unannotated civilian cars).
-  - Control variant built: `TAG=k8 K_OBJ=8 HN_A=0` → `data/mix_k8` (CartoSat object tiles × 8, no hard-negative weighting; 29,332 train tiles), not yet trained.
+  - 04:47 IST mining done (`logs/mine_hn.log`, `state/hardneg.json`): v4_y8m 2,696 / v4_y11l 2,304 boxes (conf ≥ 0.20) on 4,111 tiles; false alarms
+    on 729 tiles (505 of 3,710 background tiles), h_bg quantiles 50 / 90 / 99 % = 0 / 0.24 / 2.41; class confusions on 72 tiles. The first mix_hn
+    (prep lane, background extra = floor(h_bg)) up-weighted only 66 background tiles; at 04:50 IST rebuilt by hand with background extra =
+    ceil(2 · h_bg) (≤ 3; every background tile with a v4 false alarm ≥ +1), object tiles unchanged:
+    `TAG=hn K_OBJ=8 HN_A=1 HN_BG_A=2 HN_MAX=3 code/build_variant.py` → train 30,168 tiles = UP42 22,414 + CartoSat object 3,314
+    (343 tiles × 8, 29 × 9, 10 × 10, 19 × 11) + CartoSat background 4,440 (3,205 × 1, 346 × 2, 93 × 3, 66 × 4); `state/mix_hn_summary.json`.
+    run_lanes2.sh not edited (running lanes read it); its prep line shows the first build's parameters.
+  - Control variant built (before the HN_BG_A option existed; equivalent to `HN_A=0 HN_BG_A=0`): `TAG=k8 K_OBJ=8 HN_A=0` → `data/mix_k8` (CartoSat object tiles × 8, no hard-negative weighting; 29,332 train tiles), not yet trained.
   - `code/train_mix.py` gained `DATA=` (default data/mix/data.yaml, so the running jobs and the full runs are unchanged).
 
 ## Results so far (STRICT, IoU 0.3, per-class best-F1 operating points on the 10 test scenes; `reports/score10_strict.md`)
