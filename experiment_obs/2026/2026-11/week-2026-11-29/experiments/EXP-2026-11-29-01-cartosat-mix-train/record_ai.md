@@ -65,9 +65,12 @@ Daily log: [2026-11-29_ai.md](../../daily/2026-11-29_ai.md) (TASK-20261129-carto
 | set | MICRO(7) P / R / F1 | MACRO(7) | vehicle | smallvehicle | camo | missile | tank | radar | arty | aerial |
 |---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | v4_ens | 55.4 / 50.9 / 53.1 | 30.9 | 59.8 | 51.9 | 35.4 | 6.3 | 32.7 | 23.5 | 6.8 | 60.6 |
+| v3_y11l | 55.3 / 48.6 / 51.8 | 31.7 | 57.9 | 49.1 | 13.6 | 14.3 | 53.6 | 33.3 | 0.0 | 0.0 |
 | v4_y11l | 51.6 / 50.7 / 51.1 | 30.4 | 58.6 | 49.8 | 36.3 | 5.0 | 28.3 | 26.1 | 8.5 | 77.8 |
 | v2_ens | 50.0 / 50.0 / 50.0 | 28.8 | 56.3 | 52.4 | 30.2 | 9.9 | 23.0 | 28.6 | 1.1 | 0.0 |
 | v4_y8m | 53.2 / 47.1 / 50.0 | 29.8 | 55.1 | 48.3 | 23.3 | 11.5 | 35.0 | 35.3 | 0.0 | 58.8 |
 
-Missile reaches P ≥ 30 % in none of the baselines. Fine-tune val mAP50 (10 test scenes, tiles): y8m_ft 0.304 / 0.312 / 0.262 / 0.278 / 0.295 (epochs 1–5);
+Missile reaches P ≥ 30 % in none of the baselines (v3_y11l: 3.3 % recall at P30). Per-class pick over the five baselines (best F1 per class,
+summed counts): vehicle v4_ens, smallvehicle v2_ens, camo v4_y11l, missile v3_y11l, tank v3_y11l (53.6), radar v4_y8m, arty v4_y11l → MICRO 57.8 / 52.5 / 55.0,
+MACRO(7) 37.2 (radar 3 / 14, missile 3 / 30, arty 2 / 6 TP: small counts). Fine-tune val mAP50 (10 test scenes, tiles): y8m_ft 0.304 / 0.312 / 0.262 / 0.278 / 0.295 (epochs 1–5);
 y11l_ft 0.267 / 0.294 / 0.303 (epochs 1–3).
