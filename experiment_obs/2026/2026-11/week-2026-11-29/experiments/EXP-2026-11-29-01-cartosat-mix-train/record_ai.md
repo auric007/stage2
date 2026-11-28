@@ -79,5 +79,8 @@ Daily log: [2026-11-29_ai.md](../../daily/2026-11-29_ai.md) (TASK-20261129-carto
 
 Missile reaches P ≥ 30 % in none of the baselines (v3_y11l: 3.3 % recall at P30). Per-class pick over the five baselines (best F1 per class,
 summed counts): vehicle v4_ens, smallvehicle v2_ens, camo v4_y11l, missile v3_y11l, tank v3_y11l (53.6), radar v4_y8m, arty v4_y11l → MICRO 57.8 / 52.5 / 55.0,
-MACRO(7) 37.2 (radar 3 / 14, missile 3 / 30, arty 2 / 6 TP: small counts). Fine-tune val mAP50 (10 test scenes, tiles): y8m_ft 0.304 / 0.312 / 0.262 / 0.278 / 0.295 (epochs 1–5);
-y11l_ft 0.267 / 0.294 / 0.303 (epochs 1–3).
+MACRO(7) 37.2 (radar 3 / 14, missile 3 / 30, arty 2 / 6 TP: small counts). Fine-tune val mAP50 (10 test scenes, tiles): y8m_ft 0.304 / 0.312 / 0.262 / 0.278 / 0.295 / 0.294 (epochs 1–6);
+y11l_ft 0.267 / 0.294 / 0.303 / 0.296 (epochs 1–4). Reference, the untouched v4 detectors on the same val tiles (`code/val_ref.py`, imgsz 1024,
+half; `state/valref_*.json`): v4_y8m 0.280, v4_y11l 0.319 mAP50 — tile level, y8m_ft is slightly above its init and y11l_ft below it.
+`code/train_mix.py` gained `EXTRA=` (JSON ultralytics overrides) and `code/build_variant.py` `UP_FRAC=` (UP42 subsample) for a possible
+low-LR CartoSat-heavy adaptation run (not launched).
