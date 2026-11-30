@@ -3,7 +3,7 @@
 Author: AI agent (Claude). Generated: 2026-11-29T02:20+05:30.
 Human companion: [record.md](record.md).
 
-Status: running.
+Status: running (paused: GPU idle since 2026-11-29 17:49 IST; y8m_full died in epoch 1).
 
 ## Request summary and authorization
 
@@ -84,3 +84,28 @@ y11l_ft 0.267 / 0.294 / 0.303 / 0.296 (epochs 1–4). Reference, the untouched v
 half; `state/valref_*.json`): v4_y8m 0.280, v4_y11l 0.319 mAP50 — tile level, y8m_ft is slightly above its init and y11l_ft below it.
 `code/train_mix.py` gained `EXTRA=` (JSON ultralytics overrides) and `code/build_variant.py` `UP_FRAC=` (UP42 subsample) for a possible
 low-LR CartoSat-heavy adaptation run (not launched).
+
+## Round 1–2 results (pipeline.log 2026-11-29; logged 2026-11-30 14:05 IST)
+
+Trained (all on UP42 + the 5 CartoSat scenes; verified: data/mix train has 5,314 CartoSat tiles = 268807111 162, 268895121 1,020, 42SXB 1,079,
+268895161 2,454, 268329211 599; data/mix_hn 7,754; none of the 5 in val): y8m_ft (15 ep, done 07:20), y11l_ft (14 ep, 08:38), y8m_hn (10 ep, early
+stop, 10:45), y11l_hn (9 ep, 12:08), y11l_full (DOTA init, 26 ep, early stop, 17:35). y8m_full started 11:03 and died during its epoch-1
+validation at ~11:21 IST together with its lane (no FAILED line, no results.csv; cause not found) → ens_full not built. GPU idle since 17:49 IST.
+
+| set | MICRO(7) P / R / F1 | MACRO(7) | vehicle | smallvehicle | camo | missile | tank | radar | arty | aerial |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| v4_ens (UP42 only, bar) | 55.4 / 50.9 / 53.1 | 30.9 | 59.8 | 51.9 | 35.4 | 6.3 | 32.7 | 23.5 | 6.8 | 60.6 |
+| y11l_full | 54.6 / 51.4 / 52.9 | 33.7 | 59.3 | 49.9 | 28.7 | 34.0 | 30.8 | 33.3 | 0.0 | 54.5 |
+| ens_ft | 53.1 / 52.6 / 52.8 | 32.1 | 60.5 | 53.9 | 20.9 | 10.3 | 38.3 | 38.1 | 2.4 | 64.9 |
+| ens_hn | 51.5 / 51.4 / 51.4 | 30.7 | 59.2 | 51.8 | 16.8 | 10.9 | 35.1 | 37.5 | 4.0 | 72.2 |
+| y8m_ft | 52.2 / 49.5 / 50.8 | 31.9 | 57.4 | 53.0 | 18.3 | 9.5 | 40.5 | 44.4 | 0.0 | 60.6 |
+| y11l_hn | 52.7 / 48.6 / 50.6 | 27.2 | 57.2 | 51.5 | 22.7 | 4.5 | 15.4 | 31.6 | 7.4 | 70.6 |
+| y11l_ft | 50.8 / 48.9 / 49.8 | 30.6 | 55.1 | 50.4 | 28.1 | 11.4 | 34.0 | 30.0 | 4.9 | 66.7 |
+| y8m_hn | 45.1 / 46.8 / 46.0 | 31.7 | 52.3 | 48.2 | 13.5 | 21.7 | 38.4 | 47.6 | 0.0 | 68.6 |
+
+- No CartoSat-trained set beats v4_ens on MICRO F1; y11l_full (52.9) and ens_ft (52.8) are level with it and higher on MACRO (33.7 / 32.1 vs 30.9).
+- Gains: missile (y11l_full 34.0 vs 6.3; 8 / 30 TP), radar (y8m_hn 47.6, 5 / 14), smallvehicle (ens_ft 53.9), vehicle (ens_ft 60.5).
+  Loss: camo drops in every CartoSat-trained set (13.5–28.7 vs 35.4).
+- Hard-negative weighting (mix_hn) is below the plain mix for both detectors (ens_hn 51.4 vs ens_ft 52.8; y8m_hn 46.0 vs y8m_ft 50.8).
+- Per-class pick (best F1 per class, summed counts): over all sets MICRO 59.5 / 53.3 / 56.2, MACRO 42.1 (vehicle + smallvehicle ens_ft, camo v4_y11l,
+  missile y11l_full, tank v3_y11l, radar y8m_hn, arty v4_y11l); CartoSat-trained sets only MICRO 55.6, MACRO 39.0. Rare-class picks rest on few TP.
