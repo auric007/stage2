@@ -89,3 +89,27 @@ identical); HYB_MAIN strict 49.4 / MACRO 20.1 (its camo pick differs). Full tabl
   Rare classes (missile / tank / radar / arty, 6–20 GT each) are near zero for every model and threshold.
 - Proposed (not executed): FP review of 268895131 in the fp_viewer (needs restarting on v4.1); a sensitivity score with the analyst Delete
   shapes kept; per-class pick for CartoSat that does not use CartoSat itself (only if the researcher wants a CartoSat-specific operating point).
+
+## Follow-ups (2026-11-27, same session)
+
+All on ALL scope, IoU 0.3, doc rule, from the same prediction sets; code in the artifact `code/`, reports in `reports/`.
+- **Per-class best model (main-test confs):** vehicle 62.6 (v4_y11l), smallvehicle 33.4 (v4_y8m), camo 36.7 (v4_y11l), missile 19.4 (v4_y11l),
+  radar 22.2 (v1_ens), tank 0, arty 1.5 (v2_y8m), aerial 80.0 (v4_y11l); combined MICRO(7) 50.0, MACRO(7) 25.1, MACRO(8) 32.0.
+- **SOC split** (`soc_split.py` → `cartosat_v41_soc_ALL|EXCL.md`): scored GT Pixels 1,664 / Site 196 / Third_Party 20 / Temporal 6; recall
+  Pixels 50.7, Site 49.0, Third_Party and Temporal 0 / 26; Pixels-only F1 49.1. EXCL: Site vehicle recall 1 / 18.
+- **Confusion matrix** (`confusion.py` → `cartosat_v41_confusion.md`, one-to-one, reconciles with the per-class table): cross-class confusion
+  small (vehicle → smallvehicle 18, smallvehicle → vehicle 9, missile → vehicle 6 / 20); misses mostly below threshold (vehicle 292,
+  smallvehicle 217, camo 47) or never detected (174 / 117 / 24); FPs mostly background (vehicle 348, smallvehicle 372, arty 97).
+- **Rare-class recall vs precision** (`rare_recall.py` → `cartosat_v41_rare_recall.md`): see the daily entry of 18:55 IST.
+- **Training-scene selection** (`train_select.py` → `cartosat_v41_train_select.md`, TASK-20261127-cartosat-train-select): researcher rule = at most 6 scenes,
+  every object Parent Class 00 (vehicle / smallvehicle / logistic). Only 5 qualify: 42SXB, 268329211 (uint8), 268895141 (uint16, background
+  only), 268807111 and 268895121 (uint16, all Delete in the test, so the current Delete rule of prep.py would black them out). Reduced-test
+  baseline after moving them: v4_ens ALL MICRO 51.3 (P 52.8 / R 49.9), EXCL 27.3. Recommendation and open points: daily entry of 20:26 IST.
+- **Correction (20:26 IST):** the daily entry of 19:05 IST gave the 5 missed 41906 radars "Parent Class 02"; that was the Quality column. They are
+  Parent Class 01, Quality 02 (found radars: Quality 01).
+- **Training-scene selection, final proposal (11:32 IST 2026-11-28, labels v4.2;** camo allowed by the researcher): 268807111, 268895121, 42SXB, 268895161,
+  268329211. v4 on the whole all-Delete scenes (`alldelete/`): 268807111 labelled cells P 14.2 (235 FP on 59 GT, civilian traffic around one
+  military vehicle park), 268895121 R 24.5. Reduced 8-scene test (1,554 GT): v4_ens MICRO 51.7 (P 52.8 / R 50.6), EXCL 27.2. Daily entry of 11:32 IST.
+- **Feasibility on v5 (2026-11-29 01:49 IST):** the 5 proposed scenes are all `completed` in cartosat_test v5 → usable without the labelled-cells exception: 1,061 objects outside
+  Delete, 244.5 km², 401 object tiles; radar 1 / missile 5 only. No overlap with the 10 remaining CartoSat test scenes; 268895121 covers UP42 main-test scene 22FEB11061659
+  (53 / 54 objects). Remaining CartoSat test: 2,872 scored (radar 14, missile 30, arty 6). `code/train_feasibility_v5.py`, `reports/cartosat_v5_train_feasibility.md`.
