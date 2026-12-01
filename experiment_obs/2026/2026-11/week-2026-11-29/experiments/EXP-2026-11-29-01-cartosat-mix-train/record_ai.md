@@ -109,3 +109,10 @@ validation at ~11:21 IST together with its lane (no FAILED line, no results.csv;
 - Hard-negative weighting (mix_hn) is below the plain mix for both detectors (ens_hn 51.4 vs ens_ft 52.8; y8m_hn 46.0 vs y8m_ft 50.8).
 - Per-class pick (best F1 per class, summed counts): over all sets MICRO 59.5 / 53.3 / 56.2, MACRO 42.1 (vehicle + smallvehicle ens_ft, camo v4_y11l,
   missile y11l_full, tank v3_y11l, radar y8m_hn, arty v4_y11l); CartoSat-trained sets only MICRO 55.6, MACRO 39.0. Rare-class picks rest on few TP.
+
+## Finding 2026-11-30 18:21 IST: missile label policy differs between training and the CartoSat test
+- Training (UP42, v4 remap R4/R5): missile only if Launcher / Transporter / Transloader AND Is_Empty = No; Is_Empty Nil or Yes -> vehicle.
+  CartoSat test (build_cartosat_test map_class): missile unless Transporter / Transloader with Is_Empty = Yes (none in the 10 scenes).
+- 16 / 30 test missiles have Is_Empty = Nil (5 transporters, 5 transloaders, 4 Functionality Nil, 2 launchers). y11l_full finds 0 of them at ≤ 50 FP and
+  10 / 14 of the Is_Empty = No ones; the models put vehicle boxes on the transporters / transloaders. reports/missile_by_function.md, state/train_missile_function.json.
+- Open for the researcher: which policy is the target (no change made).
