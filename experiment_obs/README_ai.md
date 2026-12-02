@@ -8,7 +8,7 @@ The researcher's [README](README.md) is the human index. Since 2026-10-14 agents
 | Information | Researcher (human lane) | Agents (`_ai` lane) |
 |---|---|---|
 | Project position | [state.md](state.md) | [state_ai.md](state_ai.md) |
-| Long-term plan | [plan.md](plan.md) | `plan_ai.md` (proposals only) |
+| Long-term plan | [plan.md](Projects/stage2/experiment_obs/plan.md) | `plan_ai.md` (proposals only) |
 | Daily work | `YYYY/YYYY-MM/week-<Sunday>/daily/YYYY-MM-DD.md` | `…/daily/YYYY-MM-DD_ai.md` |
 | Experiment | `…/experiments/EXP-…/record.md` | `…/experiments/EXP-…/record_ai.md` + `*_ai.*` evidence |
 | Week / month | `plan.md`, `state.md`, `review.md` | `plan_ai.md`, `state_ai.md`, `review_ai.md` |

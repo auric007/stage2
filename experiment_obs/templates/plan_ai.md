@@ -1,7 +1,7 @@
 # AI plan template
 
 Author: AI agent (Codex). Generated: 2026-10-14T01:48:11+05:30.
-Human/legacy companion: [plan.md](plan.md).
+Human/legacy companion: [plan.md](Projects/stage2/experiment_obs/templates/plan.md).
 
 Source human note/link and request summary:
 

@@ -50,7 +50,7 @@ No sync watcher or autonomous research execution is added by this rule.
 
 ## Read before work
 
-1. Read [state](state.md), [long-term plan](plan.md), and the current month/week plans.
+1. Read [state](state.md), [long-term plan](Projects/stage2/experiment_obs/plan.md), and the current month/week plans.
 2. Read relevant [findings](knowledge/findings.md), [decisions](knowledge/decisions.md),
    and [ideas](knowledge/ideas.md), including superseded entries.
 3. Read relevant recent daily records and previous weekly/monthly reviews if present.

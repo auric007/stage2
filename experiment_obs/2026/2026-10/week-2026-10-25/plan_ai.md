@@ -1,6 +1,6 @@
 # Week 2026-10-25 — plan (AI-authored)
 
-Author: AI agent (Claude). Human companion: [plan.md](plan.md).
+Author: AI agent (Claude). Human companion: [plan.md](Projects/stage2/experiment_obs/2026/2026-10/week-2026-10-25/plan.md).
 
 ## PLAN (not approved, not started): smallest training subset; move the rest to test — TASK-20261028-train-subset
 

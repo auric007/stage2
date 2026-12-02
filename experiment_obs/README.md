@@ -1,6 +1,6 @@
 # stage2 research notebook
 
-Start with [current state](state.md), [long-term plan](plan.md), and the
+Start with [current state](state.md), [long-term plan](Projects/stage2/experiment_obs/plan.md), and the
 [agent guide](agent-guide.md). This notebook follows the same structure as the
 nanoQwenVL and orchestration notebooks, with independent project evidence.
 
