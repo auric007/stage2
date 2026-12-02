@@ -116,3 +116,12 @@ validation at ~11:21 IST together with its lane (no FAILED line, no results.csv;
 - 16 / 30 test missiles have Is_Empty = Nil (5 transporters, 5 transloaders, 4 Functionality Nil, 2 launchers). y11l_full finds 0 of them at ≤ 50 FP and
   10 / 14 of the Is_Empty = No ones; the models put vehicle boxes on the transporters / transloaders. reports/missile_by_function.md, state/train_missile_function.json.
 - Open for the researcher: which policy is the target (no change made).
+
+## Release package of the per-class hybrid (2026-12-02 19:48 IST)
+Researcher request: a shareable directory with all details so others can train and test the hybrid on their own data.
+`share/cartosat_hybrid_pipeline/` (+ `share/cartosat_hybrid_pipeline_2026-12-02.zip`, `share/cartosat_hybrid_weights_2026-12-02.zip`):
+re-implementation of the full lineage (v1 tiling → v3 / v4 / mix / mix_hn sets, hard-negative mining, 5 recipes with the v3 / v4 confusion-aware
+loss, TTA inference, per-class hybrid, STRICT scoring + child confusion, per-class threshold selection). Hybrid = team-summary operating points
+(≤ 50 FP for missile / radar / camo / tank / arty; y11l_full F1 cuts for vehicle / smallvehicle / aerial). Every step checked identical to the
+research outputs (tiles, sets, mining, loss, recipe args, inference tiles, GPU raw on a sample, per-model sets, hybrid score, confusion,
+threshold selection) — details in daily 2026-12-02_ai.md and the package's docs/08_REPRODUCIBILITY.md. Training not re-run.
