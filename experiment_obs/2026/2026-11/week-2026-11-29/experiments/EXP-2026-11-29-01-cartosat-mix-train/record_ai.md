@@ -125,3 +125,8 @@ loss, TTA inference, per-class hybrid, STRICT scoring + child confusion, per-cla
 (≤ 50 FP for missile / radar / camo / tank / arty; y11l_full F1 cuts for vehicle / smallvehicle / aerial). Every step checked identical to the
 research outputs (tiles, sets, mining, loss, recipe args, inference tiles, GPU raw on a sample, per-model sets, hybrid score, confusion,
 threshold selection) — details in daily 2026-12-02_ai.md and the package's docs/08_REPRODUCIBILITY.md. Training not re-run.
+
+## Test-image preprocessing variant: images2x_up42matched (2026-12-02 21:48 IST)
+Same 10 test scenes, detector reader + additive luminance match to UP42 + bilinear 2×. Hybrid (released cut-offs) MICRO7 F1 52.2 → 49.6, MACRO7 33.2 → 28.4;
+every class lower at the released cut-offs; with re-chosen cut-offs only y8m_hn tank improves (46.7 → 49.1 best F1). Full tables:
+`artifacts/EXP-2026-11-29-01-cartosat-mix-train/reports/up42matched_compare.md`; log entry in `daily/2026-12-02_ai.md`.
