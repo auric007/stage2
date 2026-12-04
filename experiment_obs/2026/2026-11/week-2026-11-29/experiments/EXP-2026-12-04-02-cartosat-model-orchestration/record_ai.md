@@ -57,3 +57,17 @@ On test10, the colleagues' sources are better than our hybrid for every class ex
 whether any of the 10 test scenes or same-site labels were used to train / adapt Harshit's Stage-1.5 models or as reference locations for Soumya's GeoTrans
 association. Extending this to the cartosat_v6 20-scene test needs both colleagues' predictions on the v6 images (25493 / 41906 TIFFs changed; 10 scenes new);
 our v6 run is EXP-2026-12-04-01.
+
+## Update 15:38 IST — v2: vamc added, our 4 single models sweepable, recall-focused (F2) selection
+Asked: a recall-focused table (where our model is better on recall), and include the new `/sfs/stage2/all_model_pred/vamc_pred`.
+- vamc = `final_stage15_stage2_classified_11carto/all_boxes_stage2_classified.csv` (Stage-1.5 proposals + per-parent Stage-2 classifier; 2,504 accepted boxes,
+  11 scenes, v5.1 frame — 25493 hits v5.1 GT 0.68, v6 0.00). Parent Class → class: 01 radar, 02/07 missile, 03 tank, 04 arty, 05/10 camo, 08 aerial;
+  00 (2,271 boxes) = vehicle + smallvehicle in the GT and 06 (1 box) are not scored (`code/convert_vamc.py`).
+- `code/orchestrate_v2.py` + `code/report_v2.py` → `reports/orchestration_v2.json`, [orchestration_v2_ai.md](orchestration_v2_ai.md); final files
+  `preds/final_f2/` (recall-focused) and `preds/final_f1/` (labels_2x + labels_native, 11th column = source); table numbers are re-scored from those files.
+- Recall-focused (max F2 per class): MICRO7 P 41.6 / R 70.9 / F1 52.4 / F2 62.1 (our hybrid: R 51.8, F2 52.0). Picks: vehicle our y11l_full ≥ 0.5028 ∪ Harshit-F1;
+  smallvehicle Harshit-F1 ≥ 0.4678; camo Harshit-recall ∪ vamc; missile vamc ≥ 0.9635 ∪ Soumya; tank Harshit-F1 ∪ vamc; radar / arty Harshit-F1; aerial our v4_y11l ∪ Harshit-recall.
+- F1-focused with vamc and our single models: MICRO7 F1 56.9 → 57.7, MACRO7 53.3 → 56.8 (camo our v4_y11l ≥ 0.9397 ∪ vamc 57.3; missile vamc ∪ Soumya 66.7;
+  tank our y8m_hn ∪ Harshit-recall 53.5; aerial our v4_y11l ∪ Harshit-recall 22/22, 0 FP).
+- Our models on recall: vehicle is ours (y11l_full ≥ 0.5028 R 65.5 / P 47.5 vs Harshit best R 48.5 / P 53.2); every other class has a better single source
+  (smallvehicle Harshit R 70.9 vs our v4_y11l 66.3 at lower P; missile Soumya / vamc; tank, radar, aerial Harshit).
