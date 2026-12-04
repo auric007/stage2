@@ -71,3 +71,15 @@ Asked: a recall-focused table (where our model is better on recall), and include
   tank our y8m_hn ∪ Harshit-recall 53.5; aerial our v4_y11l ∪ Harshit-recall 22/22, 0 FP).
 - Our models on recall: vehicle is ours (y11l_full ≥ 0.5028 R 65.5 / P 47.5 vs Harshit best R 48.5 / P 53.2); every other class has a better single source
   (smallvehicle Harshit R 70.9 vs our v4_y11l 66.3 at lower P; missile Soumya / vamc; tank, radar, aerial Harshit).
+
+## Update 16:03 IST — what Soumya's PC02 method does (inferred from the outputs; no code or training files were provided)
+Asked: analyse Soumya's results and say what training / reference-image processing was used. Scripts: `code/soumya_geo.py`, `code/soumya_up42_sites.py`, `code/soumya_check2.py`.
+- Declared policy (README / JSON): YOLO11 4-band class-agnostic objectness proposals; `confidence` = "geotrans association score"; PC02 head score NOT used;
+  min 3 translation inliers, p90 residual ≤ 2 quarter-pixels, association radius 40 m, ≤ 3 proposals per transferred location.
+- The 16 CartoSat scenes are 16 different sites (no footprint overlaps; 8 UTM zones), so references are not other CartoSat scenes.
+- Every one of the 30 boxes lies near missiles labelled in **UP42 training scenes of the same site** (`lowres_poc/up42_complete/train`): 24 within 40 m raw georef,
+  the other 6 (268895131) at 47–55 m from HQ22 / HQ12 labels of 22APR25040520 / 22MAR11040810 / 18JAN07041506 (consistent with a 15–20 m georef offset that the
+  translation step removes). Reference sites: 268895131 ← 5 UP42 train scenes; 268895141 ← 20DEC29040329, 22MAR11040133; 268895161 ← 22APR14045506; 45RYM ← 24MAR27045953.
+- Interpretation: proposals + transfer of known missile positions from UP42 train labels (registration by translation, then up to 3 proposals within 40 m);
+  class decided by location, not appearance. Scenes with CartoSat missiles but no boxes: 41906 (2, UP42 refs exist), 268895111 (4, refs exist), 50QJL (5, 2 with refs).
+- Training technique of the proposal detector: unknown from these files.
