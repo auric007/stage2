@@ -3,3 +3,5 @@
 Author: AI agent. Human companion: [README.md](README.md).
 
 - [EXP-2026-12-07-01-v4y11l-raw-xml-pc-mega-pdf](EXP-2026-12-07-01-v4y11l-raw-xml-pc-mega-pdf/record_ai.md) — started 2026-12-07, status running
+
+- [EXP-2026-12-07-02-cartosat-v7-label-variants](EXP-2026-12-07-02-cartosat-v7-label-variants/record_ai.md) — started 2026-12-07, status running

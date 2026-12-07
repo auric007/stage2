@@ -122,3 +122,13 @@ Functionality Launcher / Transporter / Transloader **and** Is_Empty = No; Is_Emp
 D-20261127-02 numbers stand. Evidence: EXP-2026-11-27-01 `tables/r5_missile_parent_moved_to_vehicle.tsv`.
 - Addendum (17:48 IST): researcher also confirmed every Is_Empty = Yes object (incl. launchers) is vehicle — already the case under R5 (32 missile-parent + 4 others on
   the 121-scene test are vehicle GT); no scoring change.
+
+## D-20261207-01 - CartoSat labels v7: Parent-11 R5 + ICV → vehicle + camo nets removed; Concealment = camo
+
+Date: 2026-12-07 (~19:30 IST). Researcher: "apply this rule" for the three rules missing from cartosat_v6 labels_simple, and "concealment and camo merge as camo".
+- **A** missile only if Functionality Launcher / Transporter / Transloader AND Is_Empty = No, else military-support-vehicle (Parent-11 R4 / R5, as D-20261127-03).
+- **B** ICV → military-support-vehicle (Parent-11 R3; Parent Class 05 ICV stays camo).
+- **C** a fine-label Camo box in a CVAT group with a non-Camo object, or covering ≥ 50 % of one, is removed (D-20261123-01 rule, extended to geometry).
+- Concealment stays merged into camo; Support → 00 stays ahead of Parent Class 05 → camo.
+- Data: `/sfs/data/lowres_poc/cartosat_v7` (same split and images as v6; scored train 2,109 / test 5,287; test missile 29, tank 83, camo 173). v6 kept for results already reported on it.
+- Evidence: [2026-12-07_ai.md](../2026/2026-12/week-2026-12-06/daily/2026-12-07_ai.md) 19:20 and 19:40.
