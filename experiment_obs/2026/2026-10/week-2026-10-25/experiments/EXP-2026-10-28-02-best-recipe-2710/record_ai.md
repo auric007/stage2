@@ -180,3 +180,8 @@ Full tables: `artifacts/EXP-2026-10-28-02-best-recipe-2710/reports/COMPARISON.md
 
 - `code/error_causes.py` (CPU) → `reports/ERROR_CAUSES.md`, `reports/error_causes.json`: per-class FN causes (no box / called X), FP causes (background / on an X object / duplicate), recall by size, Test1 vs Test2, and recall by labels_detailed attribute and fine class. Merged totals match the approved table.
 - Summary and reading in [weekly_detailed_report_ai.md §3](../../weekly_detailed_report_ai.md).
+
+## Provenance package of new_y11l best.pt (2026-12-05 23:08 IST)
+Researcher request (provenance checklist from an external party). Folder `artifacts/EXP-2026-10-28-02-best-recipe-2710/share/up42_y11l_provenance/`
+(+ `_2026-12-05.zip`), README maps each requested item to a sub-folder. Verified: ultralytics unmodified, 27_10 = 02_11 byte-identical, reconstructed
+data/final assembly identical, metrics reproduce the original test116 json; IoU 0.3 MICRO 63.7 / MACRO 56.1, IoU 0.5 62.8 / 54.5. Log: week-2026-11-29 `daily/2026-12-05_ai.md`.
