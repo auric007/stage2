@@ -49,7 +49,7 @@ Each variant changes exactly one rule (`code/variants.py`). The tiles, repeats, 
 
 ## Execution
 
-- 20:15 IST: `code/build_sets.py 6` started (`logs/build_sets.log`). UP42 sanity passed (base == v4 on 16,305 unique tiles).
+- ~19:57 IST: `code/build_sets.py 6` started (sets ready 20:06 IST) (`logs/build_sets.log`). UP42 sanity passed (base == v4 on 16,305 unique tiles).
 - Queue `code/run_queue.sh` runs in this order:
   1. wait for the sets;
   2. smoke test (1 epoch, 1 %);
