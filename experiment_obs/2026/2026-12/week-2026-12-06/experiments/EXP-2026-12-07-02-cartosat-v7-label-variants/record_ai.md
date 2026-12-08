@@ -55,15 +55,43 @@ Each variant changes exactly one rule (`code/variants.py`). The tiles, repeats, 
   2. smoke test (1 epoch, 1 %);
   3. lane A trains `base` then `pc05fine`, while lane B trains `nilmis` in parallel;
   4. `code/run_eval.sh` (inference on test17, then `score.py`).
+  5. Done: base trained 20:09 → 04:03 IST, nilmis 20:14 → 04:10, pc05fine 04:03 → 09:11 (all early-stopped after 10 epochs, best epoch 4); eval 09:11 → 12:32 IST 2026-12-08.
+- Research code: stage2 HEAD `e5af44c` (dirty: 58 paths, artifacts code not committed).
 
 ## Results and failures
 
-Pending.
+Validation (val10 = old 10 CartoSat test scenes, labels of each run's own variant, so not comparable across runs): best mAP50 base 0.347, nilmis 0.339, pc05fine 0.388, all at epoch 4.
+
+**Test: cartosat_v7 test17, package infer.py (4 TTA views, noisy-or, scene dedup), Delete dropped, STRICT camo, per-class F1-optimal cut-off chosen per model × GT.** Full tables (IoU 0.3 and 0.5, TP/FP/FN per class) in `artifacts/.../reports/score.md`; 0.05–0.95 sweep in `reports/score.json`. F1 %, IoU 0.3:
+
+| model | GT | MICRO7 F1 | MACRO7 | vehicle | smallveh | camo | missile | tank | radar | arty | aerial |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| y11l_base | base | **54.8** | 28.7 | 59.7 | 54.0 | 28.7 (63 TP / 202 FP) | 9.7 (8/29, FP 128) | 23.7 (FP 36) | 25.0 | 0.0 | 65.7 |
+| y11l_nilmis | nilmis | 52.8 | 27.3 | 56.0 | 54.7 | 25.2 | 9.5 (10/51, FP 150) | 18.4 (FP 105) | 27.6 | 0.0 | 77.3 |
+| y11l_nilmis | base | 52.9 | 27.5 | 56.1 | 54.7 | 25.2 | 10.6 (10/29) | 18.4 | 27.6 | 0.0 | 77.3 |
+| y11l_pc05fine | pc05fine | 53.6 | **30.7** | 57.6 | 52.3 | **46.0** (52/138, FP 36) | 12.7 | 17.0 (FP 141) | 29.4 | 0.0 | 76.5 |
+| y11l_pc05fine | base | 53.5 | 29.9 | 57.7 | 52.3 | **39.7** (52/174, FP 36) | 12.7 (7/29, FP 74) | 16.3 (FP 143) | 30.3 | 0.0 | 76.5 |
+| ref_y11l_ft (EXP-11-29-01) | base | 51.2 | 32.1 | 55.7 | 51.0 | 23.9 | **33.3** (7/29, FP 6) | 21.2 | 35.3 | 4.0 | 70.1 |
+
+Missile TP / FP on base GT at fixed cut-offs (IoU 0.3) — the new fine-tunes over-fire on missile:
+
+| model | 0.05 | 0.25 | 0.50 | 0.75 |
+|---|---|---|---|---|
+| y11l_base | 21 / 1683 | 18 / 795 | 16 / 456 | 10 / 251 |
+| y11l_nilmis | 22 / 1408 | 17 / 735 | 14 / 437 | 10 / 261 |
+| y11l_pc05fine | 20 / 1363 | 16 / 607 | 14 / 358 | 12 / 193 |
+| ref_y11l_ft | 23 / 473 | 18 / 174 | 16 / 55 | 10 / 27 |
+
+Failures: none. One seed per variant; missile 29, radar 22, arty 6 test objects, so 1–2 TP differences are noise.
 
 ## Conclusions and next steps
 
-Pending.
+1. **Missile, blank Functionality / Is_Empty (notebook rule "map to vehicle" vs train as missile):** training them as missile (nilmis) did not help. Missile F1 is 9.5–10.6 under either GT, the same as base, and MICRO drops 1.9 pts (54.8 → 52.9 on base GT, mostly vehicle and tank FP). Rule A (→ vehicle) stays. The evidence is weak because every new fine-tune collapsed on missile.
+2. **Missile regression (new finding):** all three new runs fire hundreds of missile FPs (e.g. 456 FP at 0.50 vs 55 for ref y11l_ft), so missile F1 drops from 33.3 (ref) to ~10. Recall at low cut-off is similar (20–23 TP at 0.05). The cause is not yet known; the next step is an FP breakdown of missile predictions by GT class.
+3. **PC05 (notebook: "train in camo" vs "map by fine label"):** fine-label training gives much cleaner camo — camo F1 28.7 → 39.7 on the same base GT (FP 202 → 36), 46.0 on its own GT — but tank gets worse, 23.7 → 16.3 (tank FP 36 → 143). MACRO is higher (30.7 own GT / 29.9 base GT vs 28.7), MICRO slightly lower (53.5 vs 54.8). Mixed result; per-class: camo from pc05fine, tank from base.
+4. New fine-tunes beat ref y11l_ft on MICRO (+3.6 pts, vehicle and smallvehicle) but lose on MACRO because of missile, radar and arty.
 
 Open questions for the researcher:
+- Which PC05 mapping to adopt given the camo gain / tank loss trade-off (or a per-class combination).
 - What test would show that the logistics length rule is valid? In the 8-class training, logistic and military-support-vehicle both become vehicle, so the rule changes nothing.
-- The SPA → tank misclassification study can run on these predictions once they exist.
+- The SPA → tank misclassification study can now run on these predictions (`artifacts/.../preds/sets`).
