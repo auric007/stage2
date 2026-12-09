@@ -5,39 +5,35 @@ Human companion: [record.md](record.md) (researcher's notes; empty until they wr
 
 Artifacts (outside the notebook, not synced): `/sfs/stage2/artifacts/EXP-2026-12-09-02-cartosat-v7-val17-radar-missile-ckpt`
 
-Status: running.
+Status: queued (waiting for set build and GPU memory).
 
 ## Request summary and authorization
 
-Brief intent, source, date/time in Asia/Kolkata and actual execution scope.
-A saved plan is not approval to execute it.
+2026-12-09 ~15:30 IST, researcher: "i want to use all 17 test scenes to select the best checkpoint. also, focus on radar/missile recall to select checkpoint if they are giving better numbers, all other are less priority for me. not all instance are equal important." Read as a go-ahead to retrain with the new checkpoint selection.
 
 ## Question and design
 
-Hypothesis, motivation/evidence links, baseline, controls and success criterion.
+Does choosing the checkpoint on all 17 v7 test scenes, by radar / missile recall, give better radar / missile than EXP-2026-12-07-02 `y11l_base` (same training, checkpoint chosen on the 10 old test scenes by 0.5 mAP50 + 0.2 mAP50-95 + 0.2 AP50 radar/missile + 0.1 AP50 tank)?
+- Only change vs `y11l_base`: validation set and fitness (and no early stop). Same train set (UP42 22,414 entries + 9 CartoSat v7 train scenes, v7 base labels), init, recipe, seed.
+- Val = all 17 cartosat_v7 test scenes, every tile (object and background), so false alarms count.
+- best.pt fitness = 0.45 × R@P≥0.30 radar + 0.45 × R@P≥0.30 missile + 0.10 × mAP50 (tile level, ultralytics PR curves). Recall alone would always pick the checkpoint that fires most; the P ≥ 0.30 floor keeps it honest. R@P≥0.50, AP50 radar/missile also logged per epoch (`logs/fitness.jsonl`).
+- patience 15 (= no early stop), save_period 1 (every epoch kept, re-selection possible later).
+- Eval: package infer.py on test17, `code/score.py` (base GT, IoU 0.3 / 0.5), compared with `y11l_base` and `ref_y11l_ft` sets of EXP-2026-12-07-02.
 
 ## Actual setup and changes
 
-Actual code repository/commit and dirty state; notebook revision separately.
-Environment, data/model versions, configuration, seeds and changed paths.
+- Artifacts `/sfs/stage2/artifacts/EXP-2026-12-09-02-cartosat-v7-val17-radar-missile-ckpt/`: `code/build_set.py` (reuses EXP-2026-12-07-02 `build_sets.carto_scene` and its UP42 base labels; tiles on local disk `/tmp/claude-0/s/347556085221/scratchpad/exp0902_tiles`), `code/cal_loss.py` (v4 loss, new `_fitness`; unit-tested on synthetic curves: 0.680 as expected), `code/train_mix.py`, `code/score.py` (copies), `code/run_queue.sh`, `code/run_eval.sh`.
+- Init `EXP-2026-11-29-01 share/.../weights/v4_y11l.pt`; batch 12, lr0 0.000375, warmup 1, 15 epochs, seed 0. Env `/sfs/envs/yolo_models` (ultralytics 8.4.41).
+- GPU at launch: Tesla V100 32 GB (container restarted again), 23 GB held by the /sfs/vlm_qwen experiment-28 scorer → queue waits for ≥ 24 GB free.
 
 ## Execution
 
-Commands actually run, working directory, run IDs and observed start/end times.
-Clearly label proposed commands as not executed.
+- ~15:35 IST `code/build_set.py 8` started (`logs/build_set.log`); `code/run_queue.sh` started (`logs/queue.log`): set → wait GPU → smoke (1 epoch, 1 %) → train `runs/y11l_val17` → `run_eval.sh`.
 
 ## Results and failures
 
-Measured results with units/denominators and comparable baseline conditions.
-Evidence links, what worked, errors, unsuccessful attempts and missing results.
-Distinguish observed causes from inferred explanations and unknown causes.
-
-## Supporting evidence
-
-Use relative links to notebook attachments. Record external artifact paths,
-sizes/hashes when available; keep large artifacts outside the notebook.
+Pending.
 
 ## Conclusions and next steps
 
-Evidence-backed interpretation, limitations, open questions and proposed next action.
-Link any resulting finding or decision. No invented metrics or historical results.
+Pending.
