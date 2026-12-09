@@ -58,3 +58,11 @@ Tank: of 83 tanks 26–35 are detected as vehicle and 16–21 as tank. Missile i
 - Report as analyst-review alerts, not counts: missile/launcher (y11l_full or hybrid), radar (hybrid), camouflage (pc05fine).
 - Do not offer: tank as a separate class, artillery.
 - Proposed (not executed): per-class source selection for this list (vehicle y11l_full or hybrid, missile y11l_full, radar hybrid, camo pc05fine, aerial pc05fine) scored as one deliverable; hard negatives for the solar-panel field.
+
+## Follow-up 17:10 IST — does vehicle performance predict radar / missile? (`code/quality_corr.py`, `reports/quality_corr.json`)
+
+- Scene vehicle rate vs radar+missile recall: Spearman ρ 0.24 (p 0.53, 9 scenes); per model −0.22 … 0.57.
+- Vehicle detection within 300 m of each radar / missile vs number of models finding it: ρ −0.02 (p 0.90, 36 objects).
+- Local sharpness (150 m window) vs models finding it: ρ 0.21 (p 0.13, 51 objects); scene sharpness / contrast / snow vs vehicle rate not significant.
+- Only a near-total vehicle failure co-occurs with radar / missile failure (CARTOSAT_41906: vehicle 0.03, 0 of 7 radar / missile). Radar / missile success is object-specific (missile: 12 of 29 found by ≥ 5 of 9 models, 10 by none; radar: 5 of 22 / 11 of 22).
+- Conclusion: vehicle performance cannot stand in for radar / missile reliability in an image. Per-scene radar / missile tables: daily note 2026-12-09_ai.md 17:10.

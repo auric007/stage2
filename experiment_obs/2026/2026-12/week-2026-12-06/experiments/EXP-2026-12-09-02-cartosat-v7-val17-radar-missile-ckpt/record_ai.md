@@ -18,7 +18,7 @@ Does choosing the checkpoint on all 17 v7 test scenes, by radar / missile recall
 - Val = all 17 cartosat_v7 test scenes, every tile (object and background), so false alarms count.
 - best.pt fitness = 0.45 × R@P≥0.30 radar + 0.45 × R@P≥0.30 missile + 0.10 × mAP50 (tile level, ultralytics PR curves). Recall alone would always pick the checkpoint that fires most; the P ≥ 0.30 floor keeps it honest. R@P≥0.50, AP50 radar/missile also logged per epoch (`logs/fitness.jsonl`).
 - patience 15 (= no early stop), save_period 1 (every epoch kept, re-selection possible later).
-- Eval: package infer.py on test17, `code/score.py` (base GT, IoU 0.3 / 0.5), compared with `y11l_base` and `ref_y11l_ft` sets of EXP-2026-12-07-02.
+- Eval (updated 16:30 IST, researcher: "compute the checkpoint on all the test sets"): `code/pick_epochs.py` ranks the saved epochs by the tile-level fitness → top 3 epochs + best.pt go through the full package pipeline on test17 (`code/run_eval.sh`), scored by `code/score.py` with `y11l_base` / `ref_y11l_ft`; `code/select_final.py` picks the checkpoint by scene-level 0.45 R@P≥0.30 radar + 0.45 R@P≥0.30 missile + 0.10 MICRO7 F1 → `reports/selection.md` (per-scene radar / missile found / GT / FP for every candidate). Dry run on the old sets: y11l_base missile R@P≥0.30 = 0 (never reaches P 0.30 on test17, solar-panel FPs), ref_y11l_ft 0.31.
 
 ## Actual setup and changes
 
