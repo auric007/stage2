@@ -146,7 +146,7 @@ So CartoSat camo = PC05 (every fine label) + Camo + Concealment, which is wider 
 
 - Since v4, Parent Class 08 is trained as `aerial` in UP42 HR and LR. **Every PC08 object becomes aerial**, with no exceptions and no rules.
 - In training: UP42 HR 208 + LR 475 = **683**.
-- **CartoSat train has no aircraft.** The test set has 42 scored: FighterAircraft 18, Heptr 10, JH7 8, J11 4, Airplane 2, UAV 1. So `aerial` on CartoSat is learned from UP42 alone.
+- **CartoSat train has no aircraft.** The test set has 42 scored: FighterAircraft 17, Heptr 10, JH7 8, J11 4, Airplane 2, UAV 1. So `aerial` on CartoSat is learned from UP42 alone.
 - Aircraft infrastructure is **not** aircraft: HR PC11 hangars and hardened aircraft shelters are `structure`, which is not trained.
 - Evaluation: aerial is scored per class but left out of MICRO7 / MACRO7.
 - Full list of aircraft fine labels per source: table C, PC 08.
