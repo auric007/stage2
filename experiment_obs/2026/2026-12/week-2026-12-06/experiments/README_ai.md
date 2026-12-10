@@ -15,3 +15,5 @@ Author: AI agent. Human companion: [README.md](README.md).
 - [EXP-2026-12-10-02-val17-camo-tp-fp-fn-pdf](EXP-2026-12-10-02-val17-camo-tp-fp-fn-pdf/record_ai.md) — started 2026-12-10, status running
 
 - [EXP-2026-12-10-03-cartosat-full9-hn-queue](EXP-2026-12-10-03-cartosat-full9-hn-queue/record_ai.md) — started 2026-12-10, status running
+
+- [EXP-2026-12-10-04-class-mapping-readme](EXP-2026-12-10-04-class-mapping-readme/record_ai.md) — started 2026-12-10, status running
