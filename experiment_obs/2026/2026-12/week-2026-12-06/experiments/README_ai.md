@@ -9,3 +9,5 @@ Author: AI agent. Human companion: [README.md](README.md).
 - [EXP-2026-12-09-01-cartosat-reliable-class-list](EXP-2026-12-09-01-cartosat-reliable-class-list/record_ai.md) — started 2026-12-09, status running
 
 - [EXP-2026-12-09-02-cartosat-v7-val17-radar-missile-ckpt](EXP-2026-12-09-02-cartosat-v7-val17-radar-missile-ckpt/record_ai.md) — started 2026-12-09, status running
+
+- [EXP-2026-12-10-01-cartosat-hybrid2-val17-classes](EXP-2026-12-10-01-cartosat-hybrid2-val17-classes/record_ai.md) — started 2026-12-10, status running
