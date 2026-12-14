@@ -170,3 +170,11 @@ Data issue: in v8, `CARTOSAT_41906`'s 9 Delete shapes were shifted (≈ +860 px 
 
 - Camo N 213: F1-heavy 84/51/129, recall-heavy 109/85/104.
 - **This supersedes the "with OPS as camo" v8 numbers above for reporting.**
+
+## Update 2026-12-14 — radar / missile review viewer
+
+- Artifacts `code/team_viewer/` (server.py + index.html), adapted from EXP-2026-12-09-01 `fp_viewer_v7` (left unchanged). Runs on port 8781; log `logs/team_viewer.log`.
+- Shows the TP / FP / FN of radar and missile for team_f1, team_f2 and team_f2_soumya:
+  - labels: v8, OPS not scored (drawn as "OPS (not scored)"), v8 Delete; 16 distinct scenes
+  - for each item: crop with scene context and overlays, the full labels_detailed attributes and size, the rule check of the set, and every source's score at that spot
+- The viewer's counts equal `rescore_v8_noops`: radar 13/8/7, missile 21/2/8, team_f2_soumya missile 23/7/6. Review tags are saved to `reports/team_review/`.
