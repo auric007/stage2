@@ -112,3 +112,21 @@ Open: Soumya V2 has no predictions (needs GPU run with B,G,R,NIR band order or h
 - Team totals (16 scenes, IoU 0.3): team_f1 P .620 / R .583 / F1 .601, MACRO7 F1 .518; team_f2 P .437 / R .719 / F2 .637, MACRO7 F2 .535.
   Full per-class N/TP/FP/FN/P/R/F1/F2 at IoU 0.3 and 0.5 and each person's best single source per class: [per_class_ai.md](per_class_ai.md).
   v1 (without Harshit) kept: [assemble_v1_noharshit_ai.md](assemble_v1_noharshit_ai.md), artifacts `preds/team_{f1,f2}_v1_noharshit`, `config/team_recipe_v1_noharshit.json`.
+
+## Update 2026-12-14 — Soumya PC02 V2 added (researcher request)
+
+- Delivery: `/sfs/stage2/all_model_pred/soumya_preds/PC02_28images_bbox_json_14122026.zip`, extracted next to it (`PC02_V2_14122026_unzip/`).
+  - SHA256SUMS OK. The manifest covers the 28 cartosat_v8 test scenes, with 46 boxes; scenes with 0 boxes have no JSON file.
+  - Format: oriented 4-corner box in native TIFF px plus confidence, no class field (PC02 = missile detector).
+  - Converted by `code/convert_soumya.py` → `preds/soumya_v2/labels_2x` (×2, class missile). 45 boxes fall on the 17 v7 test scenes; the remaining 1 is on 2691465101 (v8 only).
+- Frame check: 18 boxes have their centre inside a GT missile, 17 have IoU ≥ 0.3 → aligned.
+- Soumya alone, missile (16 scenes, IoU 0.3), `code/soumya_alone.py`: TP 17 / FP 28 / FN 12, P .378 R .586 F1 .459 (IoU 0.5: 13/32/16).
+  - FPs: 12 on GT vehicles, 8 on background, the rest near other objects.
+  - Best single-threshold F1: .476 (≥ .350).
+- Pairwise rule search with her as a source (`EXTRA_SRC=soumya_v2 OUTTAG=_soumya rules.py missile` → `reports/rules_missile_soumya.json`): unchanged winner for F1 and F2 (vamc_soft ≥ .329 AND y11l_full ≥ .252, 21/2). Her best pairwise rule is y11l_full ≥ .203 AND soumya ≥ .262: 15/3, F1 .638.
+- She finds 3 of the 8 missiles the team rule misses. Add-on test, `code/soumya_addon.py`: team rule + Soumya boxes ≥ t with no team box, optionally gated.
+  - F1: no add-on helps.
+  - F2: + Soumya ≥ .357 AND vamc_soft ≥ .859 → 7 added boxes, missile 23/7/6, P .767 R .793 F1 .780 F2 .788 (was .755).
+  - LOSO of the add-on thresholds (base rule fixed, `code/soumya_addon_loso.py`): 23/11, F2 .767.
+- New set `preds/team_f2_soumya/labels_2x` (`code/assemble_soumya.py`). Recall-heavy MICRO7 P .436 R .719 F2 .637 (unchanged at 3 decimals); MACRO7 F1 .484 / F2 .540 (was .488 / .535). Missile at IoU 0.5: 20/10/9 (was 18/5/11).
+- team_f1 unchanged. Full tables: [soumya_per_class_ai.md](soumya_per_class_ai.md). `rules.py` gained the env options `EXTRA_SRC` / `OUTTAG` (backup `rules.py.bak_20261214`). Deploy package not changed.
