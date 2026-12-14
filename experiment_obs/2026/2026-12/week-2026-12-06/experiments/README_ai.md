@@ -17,3 +17,7 @@ Author: AI agent. Human companion: [README.md](README.md).
 - [EXP-2026-12-10-03-cartosat-full9-hn-queue](EXP-2026-12-10-03-cartosat-full9-hn-queue/record_ai.md) — started 2026-12-10, status running
 
 - [EXP-2026-12-10-04-class-mapping-readme](EXP-2026-12-10-04-class-mapping-readme/record_ai.md) — started 2026-12-10, status running
+
+- [EXP-2026-12-12-01-cnn-vlm-radar-missile-fusion](EXP-2026-12-12-01-cnn-vlm-radar-missile-fusion/record_ai.md) — started 2026-12-12, status running
+
+- [EXP-2026-12-12-02-cartosat-v7-team-orchestration](EXP-2026-12-12-02-cartosat-v7-team-orchestration/record_ai.md) — started 2026-12-12, status running

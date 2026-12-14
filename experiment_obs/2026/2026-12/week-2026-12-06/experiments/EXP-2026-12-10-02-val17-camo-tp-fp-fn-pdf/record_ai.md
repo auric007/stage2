@@ -53,3 +53,11 @@ Artifacts only (PDF too large for the notebook): paths above.
 
 Visual-review artifact for the researcher; no conclusions drawn yet. Seen on QA pages: some FN have a camo box at score ~1.0 that overlaps the truth only at IoU 0.2–0.25
 (box shape/extent mismatch, not a missed detection); many high-score FP sit on labelled vehicles (e.g. TransportVehicle rows). Not quantified.
+
+## Follow-up 2026-12-11 17:25 IST: prediction export for all 17 test scenes
+- Asked: share the `y11l_val17_best` predictions for all 17 CartoSat test scenes (the model behind the camo PDF).
+- Done: `code/export_preds.py` → `share/y11l_val17_best_cartosat_test17_predictions/` and `.zip` (3.2 MB).
+  - `raw/`: score ≥ 0.05, 50,664 boxes, hard links to EXP-2026-12-09-02 `preds/sets/y11l_val17_best`.
+  - `operating_point/`: per-class F1-optimal cut-offs from EXP-2026-12-10-01 `score.json` (camo 0.585), Delete regions dropped, 5,385 boxes.
+  - Both in `labels_native` (TIFF px, 0.6 m) and `labels_2x` (0.30 m), plus `cutoffs.json` and `README.md`.
+- Check: re-scoring `operating_point/` on the 16 distinct scenes (IoU 0.3, v7 base GT) reproduces `score.json` for all 8 classes (camo TP 75 / FP 404 / FN 99).

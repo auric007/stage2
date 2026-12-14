@@ -1,0 +1,114 @@
+# EXP-2026-12-12-02-cartosat-v7-team-orchestration — AI-authored
+
+Author: AI agent (Claude). Generated: 2026-12-12T13:17:40+05:30, completed 2026-12-12T14:10+05:30.
+Human companion: [record.md](record.md) (researcher's notes; empty until they write).
+
+Artifacts (outside the notebook, not synced): `/sfs/stage2/artifacts/EXP-2026-12-12-02-cartosat-v7-team-orchestration`
+
+Status: complete (offline analysis of saved predictions; nothing trained, nothing promoted).
+
+## Request summary and authorization
+
+2026-12-12, researcher: pull this week's colleague deliveries with `mc` into the week folder and orchestrate them with Ashu's best stage-2
+models — "push the recall for all 17 test cartosat images with best precision", find hidden patterns, strengths/weaknesses, and how
+to combine complementary strengths. Scope executed: download (large Docker/weight files skipped for disk), format conversion, scoring,
+rule search, robustness checks. No inference was run (no colleague model executed; Soumya's V2 delivered code+weights only).
+
+## Question and design
+
+- Test: cartosat_v7 `split_test.txt` (17 scenes); scored on the 16 distinct scenes (46RCT = duplicate of 2691465201) plus a 17-scene figure.
+  GT = EXP-2026-12-07-02 `data/gt_base`; package `evaluate.py` (STRICT camo, own-class greedy matching, rotated IoU 0.3 and 0.5, Delete dropped).
+- Baseline: Ashu hybrid3 (EXP-2026-12-10-03) F1-heavy and F2-heavy sets.
+- Sources: Ashu's 11 per-model sets (conf ≥ 0.05; EXP-12-04-01, 12-09-02, 12-10-03), Thomas QWENV5.4 (accepted + all 8,910 rows), VamC
+  Synth_stg2 (delivered accepted rows + mean H+/7B class probability per proposal), Sumer STG115 (class-agnostic objectness).
+  Not used as inputs: VamC manifest `parent` and Thomas manifest GT-match fields (ground-truth leakage).
+- Fusion families: per class (a) best single source, (b) union of two sources with dedup, (c) agreement filter (source A box kept only if
+  source B — or Sumer objectness — overlaps it at IoU ≥ 0.3), (d) learned cluster scorer (logreg / GBM, leave-one-scene-out).
+  Per class the best rule for F1 and for F2 is selected.
+
+## Actual setup and changes
+
+- Research code: `/sfs/stage2` HEAD e5af44c (dirty: 66 paths, pre-existing; nothing committed). Notebook revision b53bbec.
+- Env `/sfs/envs/yolo_models/bin/python3` (sklearn 1.7.2, shapely, rasterio). Sequential CPU jobs only (container 32 GB).
+- Downloads: `/sfs/stage2/all_model_pred/week-2026-12-06/{thomas,soumya,sumer,vamc}` (~4.7 GB). Skipped for disk (/sfs 100 %, 11 GB free):
+  VamC Docker image (39 GB), Sumer Docker tar (7.1 GB) and weights (3.7 GB), Thomas model tar (35 GB) and Qwen base model.
+- VamC parent class 00 mixes vehicle and smallvehicle → split by box long side < 7.0 m = smallvehicle (threshold from cartosat_v7 TRAIN
+  labels, balanced accuracy 0.86; `config/pc00_split.json`). Classes 05 and 10 → camo, 07 → missile; 06 unmapped (28 rows).
+- Frame check: all sources align with v7 GT on every scene (IoU hits ≈ centre hits; Thomas angle convention correct). Thomas has no 268895141.
+
+## Execution (artifacts `code/`)
+
+`convert_sources.py` → `preds/{vamc,vamc_soft,thomas,thomas_all,sumer}`; `frame_check.py`; `per_source.py` → `reports/per_source.{md,json}`;
+`fuse.py` (learned) → `reports/fuse.json`; `rules.py <class>` → `reports/rules_<class>.json`; `assemble.py` → `preds/team_{f1,f2}/labels_2x`
+(17 scenes, DOTA 2x) + `reports/assemble.md` + `config/team_recipe.json`; `loso.py`; `breakdown.py`; `run_ablate.sh` + `ablate_summary.py`.
+
+## Results (16 distinct scenes, IoU 0.3, official package scorer)
+
+| set | MICRO7 P | R | F1 | F2 | MACRO7 F1 | MACRO7 F2 |
+|---|--:|--:|--:|--:|--:|--:|
+| **team_f2** (recall-heavy) | 0.438 | **0.716** | 0.544 | **0.635** | 0.489 | **0.529** |
+| hybrid3_f2 | 0.391 | 0.654 | 0.490 | 0.577 | 0.352 | 0.400 |
+| **team_f1** | **0.621** | 0.581 | **0.600** | 0.589 | **0.514** | 0.496 |
+| hybrid3_f1 | 0.547 | 0.535 | 0.541 | 0.537 | 0.383 | 0.367 |
+
+All 17 scenes: team_f2 P 0.453 / R 0.721; team_f1 0.636 / 0.587 (hybrid3 sets carry no 46RCT boxes). IoU 0.5 table: [assemble_ai.md](assemble_ai.md).
+
+Recipe ([team_recipe_ai.json](team_recipe_ai.json)):
+
+| class | F1-heavy | P / R | recall-heavy | P / R | hybrid3 F2 P / R |
+|---|---|---|---|---|---|
+| vehicle | vamc ≥.435 ∪ y8m_cs9_e15 ≥.93 | .64/.61 | vamc ≥.308 ∪ y11l_full_cs9_e27 ≥.37 | .49/.71 | .47/.65 |
+| smallvehicle | vamc ≥.308 AND y11l_val17_best ≥.05 | .60/.58 | thomas_all ≥.343 ∪ y11l_val17_best ≥.39 | .39/.76 | .36/.70 |
+| camo | thomas_all ≥.601 AND y11l_val17_best ≥.292 | .60/.41 | same, Ashu ≥.092 | .52/.44 | .15/.48 |
+| missile | vamc_soft ≥.329 AND y11l_full ≥.252 | .91/.72 | same | .91/.72 | .53/.59 |
+| tank | y11l_full_cs9_e31 ≥.077 AND vamc_soft ≥.081 | .51/.24 | vamc_soft ≥.148 AND sumer ≥.58 | .19/.51 | .22/.25 |
+| radar | vamc_soft (any) AND y8m_cs9_e8 ≥.557 | .57/.55 | same | .57/.55 | .40/.36 |
+| arty | v4_y11l ≥.371 AND sumer ≥.516 | .15/.33 | same | .15/.33 | .02/.33 |
+| aerial | vamc_soft ≥.021 AND sumer ≥.638 | .97/.86 | vamc_soft ≥.091 ∪ y8m_cs9_e15 ≥.811 | .85/.92 | .71/.78 |
+
+Robustness — thresholds re-chosen leave-one-scene-out, rule form fixed ([loso_ai.md](loso_ai.md)): vehicle, smallvehicle, radar unchanged;
+missile F1 .808 → .778, camo .485 → .448, tank .328 → .290 (F2 .376 → .327), aerial .914 → .841.
+Learned cluster scorers (LOSO) were close to rules for vehicle/smallvehicle (+~0.01 F2) and worse for radar/tank (tank GT sits in 2 scenes,
+40 + 35 of 83); rules kept for all classes.
+
+Leave-one-person-out ([ablate_ai.md](ablate_ai.md)), MICRO7 F1 / MACRO7 F1 at the F1 point: full .600 / .514; without Ashu .533 / .434;
+without VamC .580 / .476; without Thomas .598 / .509; without Sumer .601 / .513. F2 point MICRO7 F2: .635 / .601 / .621 / .635 / .635.
+
+## Patterns (observed)
+
+- **Ashu = localisation backbone.** Class-agnostic recall of Ashu's 11-set union 0.93–1.00 per class vs 0.75–0.80 for any colleague source;
+  404 vehicles / 272 smallvehicles / 29 camo found only by Ashu. Weakness = class labels on rare classes: tanks labelled vehicle (36) or camo (21);
+  camo boxes on vehicles (186 false camo in hybrid3_f2).
+- **VamC = rare-class classifier.** Delivered missile 23/29 correct; soft probabilities rank 71 % of tanks as tank but the accept rule rejects
+  39/83 tanks; 19 tanks correctly labelled only by VamC. Weak on 41906 (5 % class-agnostic recall).
+- **Thomas = camo.** 89/174 camo correctly labelled (best of all); missiles called vehicle/camo (2/29 correct). Adds little once VamC+Ashu are in.
+- **Sumer = objectness gate.** Cheap false-alarm filter for arty, tank (F2) and aerial; no class information.
+- **Agreement > union for rare classes.** Two independent pipelines voting the same class removes most false alarms (F2 point vs hybrid3_f2: missile FP 15 → 2, camo FP
+  on vehicles 186 → 14, arty FP 86 → 11).
+- **Hard scenes**: CARTOSAT_* family recall 0.51 vs 0.74 on Cartosat2 scenes; 41906 (5 radars missed by every source); 269146541 precision ≤ 0.16 for all.
+- SOC is `Nil` for every object in gt_base, so no SOC breakdown is possible on this test set.
+- Consistent with EXP-2026-12-12-01: VLM verification of CNN missile boxes also lifts missile F1 to ~.78.
+
+## Supporting evidence
+
+[per_source_ai.md](per_source_ai.md) · [assemble_ai.md](assemble_ai.md) · [loso_ai.md](loso_ai.md) · [ablate_ai.md](ablate_ai.md) ·
+[breakdown_ai.md](breakdown_ai.md) · [team_recipe_ai.json](team_recipe_ai.json). Predictions: artifacts `preds/team_{f1,f2}/labels_2x` (2x label space).
+
+## Conclusions and next steps
+
+The team recipe beats hybrid3 at both points (recall-heavy R .654 → .716 with P .391 → .438; F1 .541 → .600, MACRO7 .383 → .514). Ashu and
+VamC carry most of the gain; Thomas and Sumer add small class-specific pieces. Not promoted (`models/BEST` unchanged).
+Open: Soumya V2 has no predictions (needs GPU run with B,G,R,NIR band order or her outputs); the recipe needs colleague outputs on any new scene.
+
+## Update 03:05 IST — Harshit camo ensembles added (researcher request)
+
+- Pulled `HarshitK/Dec12/Stage15_Camo_Ensembles` → `/sfs/stage2/all_model_pred/week-2026-12-06/harshit/` (427 MB; skipped 3 × 11 GB container tars,
+  DINOv3 backbone cache, Stage-1/1.5 weights, overlays). Three camo-only sets over Sumer's Stage-1.5 proposals, 17 scenes, 2x frame, cut at
+  Harshit's own thresholds: e50 noisy-OR (235 boxes), e55 vote (339), e60 vote (588). Linked as artifacts `preds/harshit_e{50,55,60}`.
+- Delivered, on our gt_base camo (174, STRICT): e50 85/146/89 P .368 R .489 F1 .420; e55 94/237/80 .284/.540/.372; e60 106/468/68 .185/.609/.283
+  (Harshit's own 170-GT figures: 85/149, 94/245, 102/484). Best single camo source of the team (F2 .461 vs Thomas .417).
+- Camo rule re-searched with Harshit included: F1 point **e50 ≥.995 AND e60 ≥.657 → P .566 / R .466 / F1 .511** (was .485);
+  recall-heavy **e60 ≥.653 AND vamc_soft ≥.230 → P .425 / R .523 / F2 .500** (was .456). LOSO: F1 .490 (was .448), F2 .462 (was .428).
+- Team totals (16 scenes, IoU 0.3): team_f1 P .620 / R .583 / F1 .601, MACRO7 F1 .518; team_f2 P .437 / R .719 / F2 .637, MACRO7 F2 .535.
+  Full per-class N/TP/FP/FN/P/R/F1/F2 at IoU 0.3 and 0.5 and each person's best single source per class: [per_class_ai.md](per_class_ai.md).
+  v1 (without Harshit) kept: [assemble_v1_noharshit_ai.md](assemble_v1_noharshit_ai.md), artifacts `preds/team_{f1,f2}_v1_noharshit`, `config/team_recipe_v1_noharshit.json`.
