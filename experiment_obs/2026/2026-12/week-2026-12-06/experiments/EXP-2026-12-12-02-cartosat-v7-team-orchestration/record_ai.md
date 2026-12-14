@@ -130,3 +130,29 @@ Open: Soumya V2 has no predictions (needs GPU run with B,G,R,NIR band order or h
   - LOSO of the add-on thresholds (base rule fixed, `code/soumya_addon_loso.py`): 23/11, F2 .767.
 - New set `preds/team_f2_soumya/labels_2x` (`code/assemble_soumya.py`). Recall-heavy MICRO7 P .436 R .719 F2 .637 (unchanged at 3 decimals); MACRO7 F1 .484 / F2 .540 (was .488 / .535). Missile at IoU 0.5: 20/10/9 (was 18/5/11).
 - team_f1 unchanged. Full tables: [soumya_per_class_ai.md](soumya_per_class_ai.md). `rules.py` gained the env options `EXTRA_SRC` / `OUTTAG` (backup `rules.py.bak_20261214`). Deploy package not changed.
+
+## Update 2026-12-14 — re-scored on corrected labels (cartosat_v8), 16 distinct old test scenes
+
+Rules and thresholds were not changed (they were picked on v7). Script: `code/rescore_v8.py`. Package scorer as before. Full tables: [rescore_v8_ai.md](rescore_v8_ai.md).
+
+GT on the 16 scenes, v7 → v8:
+- camo 174 → 606 (393 OPS1/OPS2 dugouts; 386 of them are in 269146581 and 25493)
+- tank 83 → 50
+- smallvehicle 1887 → 1754
+- vehicle 2548 → 2681
+- radar 22 → 20
+- aerial 37 → 36
+- missile 29 and arty 6 unchanged
+
+Scores (IoU 0.3), v8 (v7 in brackets):
+
+| set | P | R | F1 | F2 | MACRO7 F1 | MACRO7 F2 |
+|---|---|---|---|---|---|---|
+| team_f1 | .728 (.620) | .528 (.583) | .612 (.601) | .559 (.590) | .518 (.518) | .494 (.503) |
+| team_f2 | .550 (.437) | .653 (.719) | .597 (.543) | .629 (.637) | .487 (.488) | .515 (.535) |
+
+- Camo recall collapses: OPS dugouts are found 1/393 (f1) and 2/393 (f2). Other camo: 84/213 (.394) and 109/213 (.512).
+- Precision gains for vehicle and smallvehicle: many former FPs now match corrected labels.
+- Tank recall rises because N fell from 83 to 50 with the same TP count.
+
+Data issue: in v8, `CARTOSAT_41906`'s 9 Delete shapes were shifted (≈ +860 px x, −1,000…−3,000 px y), but its 22 objects stayed at the v6/v7 positions. 21/22 objects now fall inside Delete (v7: 0/22). Excluding 41906 changes MICRO7 by ≤ .002. Reported to the researcher; data not changed.
