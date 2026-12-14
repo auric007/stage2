@@ -156,3 +156,17 @@ Scores (IoU 0.3), v8 (v7 in brackets):
 - Tank recall rises because N fell from 83 to 50 with the same TP count.
 
 Data issue: in v8, `CARTOSAT_41906`'s 9 Delete shapes were shifted (≈ +860 px x, −1,000…−3,000 px y), but its 22 objects stayed at the v6/v7 positions. 21/22 objects now fall inside Delete (v7: 0/22). Excluding 41906 changes MICRO7 by ≤ .002. Reported to the researcher; data not changed.
+
+## Update 2026-12-14 — v8 labels without OPS (researcher: OPS1/OPS2 are a new parent class, not camo)
+
+- OPS objects removed from the GT, 406 in total: 393 that v8 mapped to camo and 13 mapped to vehicle. They are treated like radome: not scored, and predictions on them count as FP in their own class.
+- Script `code/rescore_v8_noops.py`. Full tables: [rescore_v8_noops_ai.md](rescore_v8_noops_ai.md).
+- Results (16 distinct old test scenes, IoU 0.3, rules unchanged; v7 in brackets):
+
+  | set | P | R | F1 | F2 | MACRO7 F1 | MACRO7 F2 |
+  |---|---|---|---|---|---|---|
+  | team_f1 | .728 (.620) | .573 (.583) | .641 (.601) | | .554 (.518) | |
+  | team_f2 | .550 (.437) | .708 (.719) | | .669 (.637) | | .559 (.535) |
+
+- Camo N 213: F1-heavy 84/51/129, recall-heavy 109/85/104.
+- **This supersedes the "with OPS as camo" v8 numbers above for reporting.**
