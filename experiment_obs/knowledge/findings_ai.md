@@ -42,3 +42,8 @@ choice needs per-model thresholds on a separate validation split.
 Status: current. Recall-heavy cut-offs, IoU 0.3, before merge: MLRS 22/82, EWS 9/28, SPATracked 4/32, K9 0/16, Camo Instance Multiple 14/60; named radar types other than EWS
 109/121. 98 of 161 missed missiles are called vehicle. Smallvehicle: one image holds 115 of 460 misses. Taking weak types out raises recall, not precision.
 Evidence: [EXP-2026-12-17-02](../2026/2026-12/week-2026-12-13/experiments/EXP-2026-12-17-02-hybrid-failure-pattern-exclusions/record_ai.md).
+
+## F-20261217-02 - What the UP42 hybrid still misses: 31 % is our own merge / filters
+
+Final scope D-20261217-02, 115 scenes, IoU 0.3, 611 missed radar / missile / arty / camo / tank objects. 187 had a correct box that the merge or a filter deleted (tank 106 of 202). 157 are found by none of 25 single models.
+Tank, arty and camo misses concentrate in a few images; radar misses are small (≤ 11 m: 31 / 60) generic radars. Evidence: EXP-2026-12-17-02 `record_ai.md`.

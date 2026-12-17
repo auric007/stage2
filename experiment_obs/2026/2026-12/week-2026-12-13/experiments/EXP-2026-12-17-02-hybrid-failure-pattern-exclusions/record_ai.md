@@ -191,3 +191,36 @@ Researcher asked why recall is lower in the MLRS-only, after-merge table than in
 
 - HQ6 / HQ6A: 0 of 13 found after the merge (1 before). 15 tank boxes on SPATracked still count as wrong tanks.
 - Deployed config not changed.
+
+## What is still missed after the final scope, and why (2026-12-17)
+
+Scope D-20261217-02, after the merge, 115 images, IoU 0.3. 611 missed objects in radar 67, missile 130, arty 62, camo 150, tank 202.
+"Single models" = 25 single-weight models (23 YOLO of EXP-2026-10-28-02 / 10-29-01, 2 DINO), each at its own best-F2 cut-off per class, no merge, no filters. Many are fine-tunes of one another.
+
+| | missed | correct box deleted by merge / filter | shown as another class | nothing usable (no box, low score, shifted, shared) | found by 0 / 1–6 / 7+ of 25 models |
+|---|--:|--:|--:|--:|--:|
+| radar | 67 | 0 / 0 | 31 | 36 | 27 / 34 / 6 |
+| missile | 130 | 27 / 7 | 59 | 37 | 41 / 51 / 38 |
+| arty | 62 | 12 / 3 | 5 | 42 | 17 / 32 / 13 |
+| camo | 150 | 28 / 4 | 14 | 104 | 49 / 58 / 43 |
+| tank | 202 | 79 / 27 | 66 | 30 | 23 / 34 / 145 |
+| all | 611 | 146 / 41 | 175 | 249 | 157 / 209 / 245 |
+
+- **Radar:** spread over 36 of 85 images. 11 m or shorter 31 / 60 missed, longer 36 / 186. Generic RadarSystem 53 / 125, named types 14 / 121. Small radar with 2+ radars within 50 m 17 / 22. 22 shown as vehicle.
+- **Missile:** 10 images where every missile is missed hold 55 of 130 (24, 11, 0H, 1P, 0J, 1B, 27, 2Q, 13, 16). 11.5 m or shorter 40 / 68, longer 90 / 259. Non-launchers (Dump, Transloader, Transporter, Nil) 40 / 51, launchers 90 / 276. 48 shown as vehicle, 39 as radar. The 10 m filter deletes 7, 6 of them found by 19+ models.
+- **Arty:** 7 images hold 48 of 62 (0F 13, 0N 10, 1D 8, 2J 5, 06 / 0U / 14 4 each). At most 2 labelled objects within 30 m 44 / 55, others 18 / 136. 0F: 12 found dug-in guns relabelled radar by the merge. 0N hazy, 06 / 14 emplacements in trees, 1D 6–8 m towed guns on grass.
+- **Camo:** image 2A 61 of 150; its plain sand-coloured sheets 37 / 43 missed, other camo there 24 / 85. Covered tanks / ICVs shown as tank 18 (15 by the merge).
+- **Tank:** 4 images hold 174 of 202 (1N 67, 1H 52, 1D 29, 0S 26); ICV 177. 1N: 36 under pale sheets shown as camo, 29 tightly parked shown as vehicle / arty. 1H: 40 shown as vehicle. 1D: 15 deleted by the 7 m filter (12 ICVs about 6 m long, 3 tanks), 11 faint / partly hidden with no box.
+- No clear effect: Quality, off-nadir angle, SR method; contrast only for missile.
+
+Merge / filter tests (tank P / R / F1 / F2; all classes F1 / F2):
+
+| rule | tank | all |
+|---|---|---|
+| now | 79.1 / 68.1 / 73.2 / 70.1 | 67.6 / 70.1 |
+| no tank 7 m rule | 76.7 / 70.5 / 73.5 / 71.7 | 67.7 / 70.3 |
+| tank beats vehicle on the same object | 75.7 / 75.6 / 75.6 / 75.6 | 67.8 / 70.2 |
+| both | 72.0 / 77.9 / 74.8 / 76.7 | 67.8 / 70.3 |
+
+Cost of "tank beats vehicle": 45 vehicles (vehicle F2 75.9 → 75.1). Not adopted; the researcher decides.
+Files: `code/missed.py`, `missed_look.py`, `missed_vis.py`, `missed_gallery.py`, `tank_fix.py`; `state/all_final.csv`; `reports/missed_look.txt`, `model_cut.txt`, `tank_fix.txt`; `gallery/final_missed_*.jpg`.
