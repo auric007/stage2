@@ -36,3 +36,9 @@ Status: current. D: missile precision +12.1 (y8m, EXP-03 vs -04), +10.5 (y11l, E
 Status: current, threshold caveat. Deploy F1 57.8 vs 56.6, radar F1 55.9/59.8 vs 53.2/56.1, missile F1 70.1 vs 69.5 (EXP-2026-10-14-17 vs -10).
 Every new ensemble lost precision at these thresholds. Caveat: thresholds were tuned for the m0001 ensemble on test_80 itself; a fair model
 choice needs per-model thresholds on a separate validation split.
+
+## F-20261217-01 - Hybrid misses on UP42 115 concentrate in a few child types and a few images
+
+Status: current. Recall-heavy cut-offs, IoU 0.3, before merge: MLRS 22/82, EWS 9/28, SPATracked 4/32, K9 0/16, Camo Instance Multiple 14/60; named radar types other than EWS
+109/121. 98 of 161 missed missiles are called vehicle. Smallvehicle: one image holds 115 of 460 misses. Taking weak types out raises recall, not precision.
+Evidence: [EXP-2026-12-17-02](../2026/2026-12/week-2026-12-13/experiments/EXP-2026-12-17-02-hybrid-failure-pattern-exclusions/record_ai.md).

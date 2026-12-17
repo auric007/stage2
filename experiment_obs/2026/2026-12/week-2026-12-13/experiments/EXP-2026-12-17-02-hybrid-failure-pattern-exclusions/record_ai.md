@@ -5,39 +5,126 @@ Human companion: [record.md](record.md) (researcher's notes; empty until they wr
 
 Artifacts (outside the notebook, not synced): `/sfs/stage2/artifacts/EXP-2026-12-17-02-hybrid-failure-pattern-exclusions`
 
-Status: running.
+Status: completed 2026-12-17 (analysis of saved predictions, CPU only; no training, no change to the deployed model).
 
 ## Request summary and authorization
 
-Brief intent, source, date/time in Asia/Kolkata and actual execution scope.
-A saved plan is not approval to execute it.
+- 2026-12-17, researcher: for the hybrid at its recall-heavy point, go through every test instance and class, find the failure pattern by attribute, child class, size and image, and say what to exclude per class before deployment.
 
 ## Question and design
 
-Hypothesis, motivation/evidence links, baseline, controls and success criterion.
+- Data: `/sfs/data/up42_platform_data_02_11`, 115 test images, 6,771 objects of the 8 trained classes. `labels_simple`, rotated IoU 0.3, Delete dropped, own class, **before** the cross-class merge.
+- Model: deployed hybrid, recall-heavy cut-offs: radar 0.05 and missile 0.67 (best F2, EXP-2026-12-17-01); the other six classes keep the deployed cut-offs.
+- Every object gets one outcome: found / called another class / score below cut-off / box badly placed / no box. Every wrong box gets what it lies on.
+- Checked against all label attributes, child class, size, image geometry, sensor, contrast, neighbours, and image by image.
+- Two kinds of exclusion: **scope** (type taken out of the class; "strict" = boxes still drawn on it count as wrong) and **filter** (rule on box size / other boxes, can run at deployment).
 
-## Actual setup and changes
+## Baseline
 
-Actual code repository/commit and dirty state; notebook revision separately.
-Environment, data/model versions, configuration, seeds and changed paths.
+| class | GT | P | R | F1 | F2 | TP / FP / FN |
+|---|--:|--:|--:|--:|--:|---|
+| radar | 274 | 43.5 | 72.3 | 54.3 | 63.8 | 198 / 257 / 76 |
+| missile | 413 | 49.5 | 61.0 | 54.7 | 58.3 | 252 / 257 / 161 |
+| arty | 249 | 45.1 | 60.6 | 51.7 | 56.7 | 151 / 184 / 98 |
+| logistic | 298 | 29.6 | 33.2 | 31.3 | 32.4 | 99 / 235 / 199 |
+| camo | 554 | 50.4 | 64.4 | 56.5 | 61.0 | 357 / 352 / 197 |
+| tank | 645 | 60.1 | 83.7 | 69.9 | 77.6 | 540 / 359 / 105 |
+| smallvehicle | 1,242 | 61.5 | 63.0 | 62.2 | 62.7 | 782 / 490 / 460 |
+| vehicle | 3,096 | 60.5 | 84.7 | 70.6 | 78.4 | 2,622 / 1,711 / 474 |
 
-## Execution
+## Failure pattern per class
 
-Commands actually run, working directory, run IDs and observed start/end times.
-Clearly label proposed commands as not executed.
+**Radar** (76 missed: 42 called another class, 31 of them vehicle; 33 no usable box)
+- EWS 9 / 28 found (14 called vehicle). 16 of its 19 misses are in two images (1O 0/10, 33 1/6); elsewhere 8 / 12. Train has 36.
+- Generic `RadarSystem` 80 / 125 (64 %), all other named types except EWS 109 / 121 (90 %). HT233 19 / 19.
+- Small radars (≤ 10 m, without EWS) 23 / 43; larger 166 / 203. Radars with 2 or more other radars within 50 m 19 / 47. Position `Nil` 33 / 69, `Open` 81 %.
+- SOC: Pixels 75 %, Site 83 %, Third_Party 52 %. Quality makes no difference (74 / 71 %).
+- Wrong boxes 257: 78 on nothing labelled, 55 on missile launchers, 37 on vehicles, 16 camo, 15 arty (13 SPAWheeled in one image, 0F).
 
-## Results and failures
+**Missile** (161 missed: 129 called another class, 98 of them vehicle)
+- MLRS 22 / 82 found, 51 called vehicle; 5 of 6 images below 50 %. 35 of the 82 are one garrison imaged twice (1G, 2J; 8 days apart), 0 / 35.
+- HQ6 / HQ6A 1 / 13 (12 in one image, 24), SPADA 0 / 4 (no training example), Dump 0 / 5, Transloader 6 / 14.
+- Everything else 229 / 314 = 72.9 %. Of its 85 misses, 31 are in 7 images where no missile is found (11: 10 HQ9; 0H: 6 HQ12; 1P 5, 1B 4, 13 3, 30 2, 38 1).
+- Is_Empty `Yes` 59 %, `No` 80 % (without MLRS etc.). Missiles ≤ 10 m 9 / 35.
+- Wrong boxes 257: 146 on vehicles (112 TransportVehicle, 26 EngineeringVehicle), 34 on radars, 42 on nothing labelled.
 
-Measured results with units/denominators and comparable baseline conditions.
-Evidence links, what worked, errors, unsuccessful attempts and missing results.
-Distinguish observed causes from inferred explanations and unknown causes.
+**Arty** (98 missed: 59 no box, 19 called tank)
+- SPATracked 4 / 32, K9 0 / 16 (one image, 1W, 39° off-nadir; 5 in train), AAGun 3 / 10.
+- ArtillerySystem 46 / 87: in groups 44 / 70, alone (≤ 1 other arty within 50 m) 2 / 17.
+- Truck guns work: PCL181 55 / 57, PCL161 24 / 24, SPAWheeled 19 / 23. 84 of those 104 are the same garrison (1G, 2J).
+- Wrong boxes 184: 73 on vehicles (47 LTV), 49 on tanks (47 ICV).
 
-## Supporting evidence
+**Logistic** (199 missed): no separating attribute; 26 of 53 images find none; 84 called vehicle, 78 no box. Alone (no object within 30 m) 2 / 21; longer than 12 m 5 / 35. Wrong boxes 235: 100 nothing labelled, 93 vehicles.
 
-Use relative links to notebook attachments. Record external artifact paths,
-sizes/hashes when available; keep large artifacts outside the notebook.
+**Camo** (197 missed: 115 no box)
+- Camo Instance `Multiple` 14 / 60 in 12 images. TransportVehicle labelled camo 4 / 30 (24 in one image, 1A). MLRS labelled camo 0 / 7.
+- ICV, Tank and SPATracked under camo 145 / 152. Two images (2A, 1A) hold 93 of 197 misses.
+- Wrong boxes 352: 128 nothing labelled, 73 on tanks, 44 on vehicles.
 
-## Conclusions and next steps
+**Tank** (105 missed): ABLV 2 / 10. Image 1N alone holds 50 misses (ICV called camo or arty). Wrong boxes 359: 108 on arty, 84 vehicles, 65 camo; 121 of them are in 1G and 2J, on truck guns and LTV.
 
-Evidence-backed interpretation, limitations, open questions and proposed next action.
-Link any resulting finding or decision. No invented metrics or historical results.
+**Smallvehicle** (460 missed): image 1P alone 115 (13 / 128 found). Without it recall is 69.0 %. Wrong boxes 490: 381 on nothing labelled.
+
+**Vehicle** (474 missed): shorter than 5 m 4 / 33; 5–6 m 64 %; partly cut (P_Cut) 43 %. Wrong boxes 1,711: 696 nothing labelled, 232 on missiles, 199 on tanks, 148 logistic, 144 small vehicles.
+
+## Image-level failures
+
+| image | scene | what fails |
+|---|---|---|
+| 1P | 23MAY19062258 | 22 % of 190 found; smallvehicle 13/128, missile 0/5, logistic 0/9, radar 3/7. 0.65 m, 34° off-nadir |
+| 2X, 39 | 20FEB09030243, 25JAN15024759 | 5/25 and 5/23; vehicles missed, both bicubic images |
+| 1B | 20SEP27061806 | radar 0/5, missile 0/4. 0.65 m, 33° off-nadir |
+| 1W | 25FEB21020959 | arty 0/16, smallvehicle 7/20. 0.76 m, 39° off-nadir |
+| 11 | 24JAN04022720 | missile 0/10, logistic 0/16 (vehicle 31/35 is fine) |
+| 16 | 26APR20052910 | radar 0/3, missile 1/3 |
+| 2A | 22JUL01052041 | camo 67/128, arty 3/14, vehicle 80/146 |
+
+Off-nadir above 30° recall is 44.7 % over 7 images, but two of the seven (03, 09) are at 82–85 %, so it is not a safe reject rule. GSD, sun, contrast and sharpness do not separate good from bad images for radar and missile.
+
+## Exclusions
+
+| class | take out of scope | deployment filter |
+|---|---|---|
+| radar | EWS | none |
+| missile | MLRS, HQ6 / HQ6A, SPADA | drop boxes shorter than 10 m |
+| arty | SPATracked, K9, AAGun | drop if an overlapping vehicle box scores higher |
+| camo | Camo Instance Multiple, TransportVehicle under camo, MLRS under camo | drop if shorter than 7 m or an overlapping vehicle box scores higher |
+| tank | ABLV, MEV | drop if shorter than 7 m or an overlapping arty box scores higher |
+| vehicle | none | drop if shorter than 5 m or an overlapping tank box scores higher |
+| logistic | switch the class off | |
+| smallvehicle | none | none |
+
+Result with both, strict (boxes still drawn on an excluded type count as wrong):
+
+| class | P | R | F1 | F2 | TP / FP / FN |
+|---|--:|--:|--:|--:|---|
+| radar | 43.5 → 41.5 | 72.3 → 76.8 | 54.3 → 53.9 | 63.8 → 65.7 | 189 / 266 / 57 |
+| missile | 49.5 → 48.8 | 61.0 → 70.7 | 54.7 → 57.7 | 58.3 → 64.9 | 222 / 233 / 92 |
+| arty | 45.1 → 54.7 | 60.6 → 73.8 | 51.7 → 62.8 | 56.7 → 69.0 | 141 / 117 / 50 |
+| camo | 50.4 → 52.0 | 64.4 → 73.3 | 56.5 → 60.9 | 61.0 → 67.8 | 335 / 309 / 122 |
+| tank | 60.1 → 70.7 | 83.7 → 80.6 | 69.9 → 75.3 | 77.6 → 78.4 | 511 / 212 / 123 |
+| vehicle | 60.5 → 63.2 | 84.7 → 84.0 | 70.6 → 72.2 | 78.4 → 78.9 | 2,602 / 1,513 / 494 |
+| all 8 → 7 without logistic | 56.5 → 60.4 | 73.9 → 77.4 | 64.0 → 67.8 | 69.6 → 73.2 | 4,782 / 3,140 / 1,398 |
+
+Filters alone, all objects still counted, 8 classes: P 56.5 → 59.8, R 73.9 → 72.9, F1 64.0 → 65.7, F2 69.6 → 69.9.
+Image bootstrap of the filters (4,000 resamples, 95 %), F1 / F2: missile +1.8 [+0.3, +3.4] / −0.2 [−1.9, +1.2]; arty +6.0 [+2.6, +9.9] / +1.9 [−0.1, +4.3];
+camo +2.5 [+0.6, +5.2] / +0.7 [−0.2, +2.0]; vehicle +1.6 [+0.6, +2.8] / +0.4 [−0.0, +1.1]; tank +5.2 [−1.6, +14.5] / +0.2 [−4.9, +6.2].
+
+After the product's cross-class merge (same cut-offs): 8 classes F1 63.5 / F2 65.0 → 7 classes with both 66.9 / 69.0. At these cut-offs the merge takes missile recall from 61.0 to 51.8 (252 → 214 found).
+
+## Reading
+
+- A scope exclusion raises recall because hard objects leave the count. It does not stop the model: MLRS would still be drawn, mostly as vehicle (51 of 82) or as missile (22). The detector does not output child classes, so this is a supported-types list, not a switch.
+- Only the filters change what is drawn. They mostly help F1 (precision); F2 hardly moves.
+- MLRS is confirmed in several images; HQ6, K9, TransportVehicle-camo and most EWS misses come from one or two images each.
+
+## Execution and evidence
+
+- `code/core.py` (one row per object / wrong box), `explore.py`, `scenes.py`, `excl.py`, `effect.py`, `package.py`, `gallery.py`, `last.py`. Env `/sfs/envs/yolo_models` plus a temporary pandas (`/sfs/envs/tide` has pandas).
+- Checks: baseline equals EXP-2026-12-17-01 (radar 198/257/76, missile 252/257/161); the merge code reproduces the deployed counts (185/182/89, 221/205/192).
+- First run of `core.py` was slow (over 30 min) and ended without output because the state folder was missing; rewritten, runs in under 1 min.
+- `reports/FAILURE_PATTERN.md`, `test_objects_outcome.csv`, `wrong_boxes.csv`, `per_image.csv`; image sheets in `gallery/`.
+
+## Open for the researcher
+
+- Adopt the supported-types list and the filters or not; switch logistic off or not; whether the merge should keep both radar and missile labels.
