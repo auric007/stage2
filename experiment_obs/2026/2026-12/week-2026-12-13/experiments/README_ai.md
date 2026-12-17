@@ -9,3 +9,5 @@ Author: AI agent. Human companion: [README.md](README.md).
 - [EXP-2026-12-15-01-sumer-once-latency](EXP-2026-12-15-01-sumer-once-latency/record_ai.md) — started 2026-12-15, status running
 
 - [EXP-2026-12-17-01-up42-radar-missile-f1-f2-baseline](EXP-2026-12-17-01-up42-radar-missile-f1-f2-baseline/record_ai.md) — started 2026-12-17, status running
+
+- [EXP-2026-12-17-02-hybrid-failure-pattern-exclusions](EXP-2026-12-17-02-hybrid-failure-pattern-exclusions/record_ai.md) — started 2026-12-17, status running
