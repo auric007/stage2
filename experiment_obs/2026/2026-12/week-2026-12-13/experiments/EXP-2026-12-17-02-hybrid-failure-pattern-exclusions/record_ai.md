@@ -224,3 +224,23 @@ Merge / filter tests (tank P / R / F1 / F2; all classes F1 / F2):
 
 Cost of "tank beats vehicle": 45 vehicles (vehicle F2 75.9 → 75.1). Not adopted; the researcher decides.
 Files: `code/missed.py`, `missed_look.py`, `missed_vis.py`, `missed_gallery.py`, `tank_fix.py`; `state/all_final.csv`; `reports/missed_look.txt`, `model_cut.txt`, `tank_fix.txt`; `gallery/final_missed_*.jpg`.
+
+## Tank beats vehicle in the merge (researcher, 2026-12-17)
+
+Scope and filters of D-20261217-02, radar .075, missile .67, logistic off, 115 images, IoU 0.3, after the merge. A vehicle box is dropped only when an overlapping (IoU ≥ 0.4) tank box is kept. `code/final_tank.py`, `reports/final_tank.txt|json`.
+
+| class | P | R | F1 | F2 | TP / FP / FN |
+|---|--:|--:|--:|--:|---|
+| radar | 48.8 | 72.8 | 58.4 | 66.2 | 179 / 188 / 67 |
+| missile | 50.1 | 60.2 | 54.7 | 57.9 | 197 / 196 / 130 |
+| arty | 54.7 | 67.5 | 60.4 | 64.5 | 129 / 107 / 62 |
+| camo | 54.8 | 67.2 | 60.4 | 64.3 | 307 / 253 / 150 |
+| tank | 75.7 | 75.6 | 75.6 | 75.6 | 479 / 154 / 155 |
+| smallvehicle | 61.5 | 62.7 | 62.1 | 62.5 | 779 / 488 / 463 |
+| vehicle | 68.5 | 77.7 | 72.8 | 75.7 | 2406 / 1107 / 690 |
+| all 7 | 64.2 | 72.3 | 68.0 | 70.5 | 4476 / 2493 / 1717 |
+
+- Against the previous table: tank +47 correct, +40 wrong; vehicle −21 correct, −66 wrong; other classes unchanged. All classes F1 67.6 → 68.0, F2 70.1 → 70.5.
+- The earlier quick test (−45 vehicles) also dropped vehicles next to tank boxes that were later removed; this rule does not.
+- Without the tank 7 m filter: tank 72.0 / 77.9 / 74.8 / 76.7, all 67.9 / 70.5. Filter kept as accepted.
+- Evaluation only; the deployed merge and config are not changed.

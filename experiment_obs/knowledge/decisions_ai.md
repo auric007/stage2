@@ -148,3 +148,4 @@ Date: 2026-12-17. Researcher's list after the failure-pattern study.
 - Kept: HQ6 / HQ6A in missile (important classes). SPATracked: ignored for arty, neither FN nor FP, to be handled later.
 - Box filters accepted: missile < 10 m; arty if overlapping vehicle scores higher; camo < 7 m or overlapping vehicle higher; tank < 7 m or overlapping arty higher; vehicle < 5 m or overlapping tank higher.
 - Evidence: EXP-2026-12-17-02-hybrid-failure-pattern-exclusions `record_ai.md`. Deployed config not changed yet.
+- Addendum to D-20261217-02, 2026-12-17: in the merge, tank beats vehicle on the same object (researcher). Radar > missile > arty > logistic order otherwise unchanged; the rest still by score.
