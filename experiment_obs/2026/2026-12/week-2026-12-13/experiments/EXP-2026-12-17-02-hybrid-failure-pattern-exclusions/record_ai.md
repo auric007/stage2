@@ -160,3 +160,15 @@ Merge rule variants at the same cut-offs (radar F1 / F2, missile F1 / F2, all F1
 
 - Score-based radar vs missile moves points from radar to missile (radar F2 −4.8 [−8.4, −1.6], missile F2 +5.0 [+1.7, +8.8]); all classes +0.1 [−0.2, +0.4].
 - Merge rule not changed; deployed config not changed. Files: `code/merge_rule.py`, `shipped.py`; `reports/merge_rule.txt|json`, `shipped.txt`.
+
+## Why the two tables differ in recall, 2026-12-17
+
+Researcher asked why recall is lower in the MLRS-only, after-merge table than in the earlier package table. Recall, one change at a time (strict; `code/gap.py`, `reports/gap.txt`):
+
+| step | radar | missile | arty | camo | all | all F1 / F2 |
+|---|--:|--:|--:|--:|--:|--:|
+| A all exclusions + filters, radar .05, before merge | 76.8 | 70.7 | 73.8 | 73.3 | 77.4 | 67.8 / 73.2 |
+| B radar .075 | 72.8 | 70.7 | 73.8 | 73.3 | 77.2 | 68.1 / 73.3 |
+| C after merge | 72.8 | 62.7 | 67.5 | 67.2 | 72.0 | 67.7 / 70.2 |
+| D without filters | 72.8 | 65.0 | 68.6 | 67.2 | 71.3 | 66.3 / 69.2 |
+| E only MLRS excluded | 67.5 | 61.6 | 55.0 | 58.7 | 69.4 | 65.7 / 67.9 |
