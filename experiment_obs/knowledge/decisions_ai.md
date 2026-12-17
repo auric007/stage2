@@ -140,3 +140,11 @@ Date: 2026-12-17. Researcher: "drop MLRS from missile and switch off logistic"; 
 - Logistic boxes are removed before the merge. Other proposed exclusions and box filters: not decided.
 - Evidence: EXP-2026-12-17-02-hybrid-failure-pattern-exclusions `record_ai.md`.
 - Addendum 2026-12-17: radar cut-off .075 (researcher). The researcher does not consider the fixed radar-over-missile order correct; replacement rule not decided (tested in the same record).
+
+## D-20261217-02 - UP42 hybrid release scope: excluded types and box filters
+
+Date: 2026-12-17. Researcher's list after the failure-pattern study.
+- Excluded: radar EWS; missile MLRS, SPADA; arty K9, AAGun; camo Camo Instance Multiple, TransportVehicle, MLRS; tank ABLV, MEV; logistic off.
+- Kept: HQ6 / HQ6A in missile (important classes). SPATracked: ignored for arty, neither FN nor FP, to be handled later.
+- Box filters accepted: missile < 10 m; arty if overlapping vehicle scores higher; camo < 7 m or overlapping vehicle higher; tank < 7 m or overlapping arty higher; vehicle < 5 m or overlapping tank higher.
+- Evidence: EXP-2026-12-17-02-hybrid-failure-pattern-exclusions `record_ai.md`. Deployed config not changed yet.

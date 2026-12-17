@@ -172,3 +172,22 @@ Researcher asked why recall is lower in the MLRS-only, after-merge table than in
 | C after merge | 72.8 | 62.7 | 67.5 | 67.2 | 72.0 | 67.7 / 70.2 |
 | D without filters | 72.8 | 65.0 | 68.6 | 67.2 | 71.3 | 66.3 / 69.2 |
 | E only MLRS excluded | 67.5 | 61.6 | 55.0 | 58.7 | 69.4 | 65.7 / 67.9 |
+
+## Final scope from the researcher, 2026-12-17
+
+- HQ6 / HQ6A stay in missile (important). SPATracked is ignored for arty, neither FN nor FP ("we will manage this later"). Other listed types excluded: EWS; MLRS, SPADA; K9, AAGun; camo Multiple / TransportVehicle / MLRS; ABLV, MEV; logistic off. Box filters accepted.
+- 115 images, IoU 0.3, after the merge, radar .075, missile .67; boxes on excluded types count as wrong (except SPATracked). `code/final_scope.py`, `reports/final_scope.txt|json`.
+
+| class | P | R | F1 | F2 | TP / FP / FN |
+|---|--:|--:|--:|--:|---|
+| radar | 48.8 | 72.8 | 58.4 | 66.2 | 179 / 188 / 67 |
+| missile | 50.1 | 60.2 | 54.7 | 57.9 | 197 / 196 / 130 |
+| arty | 54.7 | 67.5 | 60.4 | 64.5 | 129 / 107 / 62 |
+| camo | 54.8 | 67.2 | 60.4 | 64.3 | 307 / 253 / 150 |
+| tank | 79.1 | 68.1 | 73.2 | 70.1 | 432 / 114 / 202 |
+| smallvehicle | 61.5 | 62.7 | 62.1 | 62.5 | 779 / 488 / 463 |
+| vehicle | 67.4 | 78.4 | 72.5 | 75.9 | 2427 / 1173 / 669 |
+| all 7 | 63.9 | 71.9 | 67.6 | 70.1 | 4450 / 2519 / 1743 |
+
+- HQ6 / HQ6A: 0 of 13 found after the merge (1 before). 15 tank boxes on SPATracked still count as wrong tanks.
+- Deployed config not changed.
