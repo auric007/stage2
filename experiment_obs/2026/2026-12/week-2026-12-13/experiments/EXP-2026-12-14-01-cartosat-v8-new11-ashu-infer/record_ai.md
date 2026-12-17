@@ -5,7 +5,7 @@ Human companion: [record.md](record.md) (researcher's notes; empty until they wr
 
 Artifacts (outside the notebook, not synced): `/sfs/stage2/artifacts/EXP-2026-12-14-01-cartosat-v8-new11-ashu-infer`
 
-Status: running (inference only, no scoring yet).
+Status: inference completed 2026-12-14; scored on v8 (Ashu only) 2026-12-15, see last section.
 
 ## Request summary and authorization
 
@@ -57,3 +57,46 @@ Output: `preds/ashu/sets/<model>/labels_2x/<stem>.txt` (DOTA, 0.30 m px = native
 
 Pending. Next: the researcher collects VamC / Sumer / Harshit predictions for the 11 scenes; then fuse with the deploy recipe and
 score on v8.
+
+## Execution log, continued (2026-12-14)
+
+- **Attempt 1** (~09:00 UTC): stopped at pass 19/28 when the previous session ended. Its scratch work dir was deleted. Log: `logs/run_ashu.attempt1_killed.log`.
+- **Attempt 2** (12:50 UTC): detached, work dir `/var/tmp/...`. Stopped at pass 2/28 by a container restart at 13:04:51 UTC, which wipes the local disk (/var/tmp included). No OOM recorded. Log: `logs/run_ashu.attempt2_killed.log`.
+- **Attempt 3** (~13:15 UTC): `code/resume_ashu.sh`. It makes the same infer.py calls with the same settings, but:
+  - its work dir is on the persistent home disk (`/home/jovyan/ashu_v8_work_EXP-2026-12-14-01`, about 4.1 GB);
+  - tiling is skipped when `tiles.json` exists;
+  - each raw model/view pass is skipped when its `.npz` exists (infer.py behaviour).
+
+  After a restart, run again: `setsid nohup bash code/resume_ashu.sh >> logs/run_ashu.log 2>&1 < /dev/null &`
+
+## Completion — 2026-12-14 23:25 IST (17:55 UTC)
+- Attempt 3 (V100, sequential) stopped by the container restart at 15:44:46 UTC after 15/28 raw passes; the container came back without a GPU.
+- After the GPU was re-attached (now 1x A100 80 GB), resumed at 16:55 UTC; at 17:00:44 switched to `code/resume_ashu_par.sh`: the remaining
+  models as 4 concurrent `infer.py raw` processes (same calls/settings; each process keeps its own batch make-up), GPU 60 % → 100 %.
+  Raw done 17:52:45, sets + copy → `ASHU_DONE 2026-12-14 17:55:35 UTC`. Logs: `logs/run_ashu.log`, `logs/raw_<model>.log`, `logs/run_ashu.attempt3_killed.log`.
+- Output `preds/ashu/sets/<model>/labels_2x/<stem>.txt` (DOTA, native px x 2, score ≥ 0.05): 7 models x 11 files, stems = `config/new11_stems.txt`.
+  Boxes: y11l_full 77,390 · v4_y11l 63,442 · y11l_val17_best 44,249 · y8m_cs9_e15 41,340 · y8m_cs9_e8 45,403 · y11l_full_cs9_e27 28,456 · y11l_full_cs9_e31 27,616.
+- Not scored (other members' predictions for these scenes pending). Status: completed.
+
+## Scoring of Ashu's predictions on the 28 v8 test scenes — 2026-12-15
+- Trigger: researcher, "my model pred is ready for all 28 new test images". Scoring is CPU only; no new inference.
+- `code/score28.py` → `reports/score28.md/.json`; `preds/ashu28/sets/<model>/labels_2x` (symlinks, 7 models) and `preds/ashu28/hybrid_{f1,f2}/labels_2x`.
+- Coverage: 5 models have 28/28 files; `y11l_full` and `v4_y11l` have 27/28 (46RCT, the duplicate image of 2691465201, absent; not scored anyway).
+- Recipe = hybrid3 (EXP-2026-12-10-03), sources and cut-offs frozen. Three slots have sources not run on the new scenes and use the best of the 7 models,
+  picked on the 16 old scenes only: radar f1 y8m_cs9_e8 ≥ .87 (was y8m_hn), tank f2 y11l_full_cs9_e31 ≥ .21 (was v3_y11l), aerial f2 y8m_cs9_e15 ≥ .39 (was y8m_cs9_e13).
+- GT v8, cartosat10, STRICT camo, own class, all SOC, Delete dropped, OPS1/OPS2 not scored and ignored (earlier rescore_v8 tables counted OPS as camo GT), 27 distinct scenes. MICRO7/MACRO7, IoU 0.3:
+
+| set | scenes | P | R | F1 | F2 | MACRO7 F1 |
+|---|---|--:|--:|--:|--:|--:|
+| f1 | all 27 | .439 | .536 | .483 | .513 | .337 |
+| f1 | old 16 | .647 | .522 | .578 | .543 | .404 |
+| f1 | new 11 | .308 | .556 | .397 | .479 | .210 |
+| f1 | new 10 (without 269526191) | .474 | .559 | .513 | .540 | .256 |
+| f2 | all 27 | .314 | .655 | .424 | .538 | .314 |
+| f2 | old 16 | .480 | .637 | .548 | .598 | .394 |
+| f2 | new 11 | .215 | .679 | .326 | .474 | .181 |
+| f2 | new 10 (without 269526191) | .334 | .681 | .448 | .564 | .233 |
+
+- 269526191: 2,230 of the 4,205 f1 false alarms on the new 11 (smallvehicle 1,961). In the 4 densest 1,200 px crops viewed, most boxes are on visible
+  cars/trucks in car parks and on town roads with no label and outside Delete (`reports/fp_269526191_{overview,crops}.png`). Labels/Delete not changed; researcher's decision.
+- Missile f1 false alarms on the new 11: 37 of 40 are in 2691465151, none of them on a labelled object, OPS included (`code/fp_missile_151.py`).

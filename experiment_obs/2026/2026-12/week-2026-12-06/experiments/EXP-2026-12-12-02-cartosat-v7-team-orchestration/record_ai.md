@@ -178,3 +178,25 @@ Data issue: in v8, `CARTOSAT_41906`'s 9 Delete shapes were shifted (≈ +860 px 
   - labels: v8, OPS not scored (drawn as "OPS (not scored)"), v8 Delete; 16 distinct scenes
   - for each item: crop with scene context and overlays, the full labels_detailed attributes and size, the rule check of the set, and every source's score at that spot
 - The viewer's counts equal `rescore_v8_noops`: radar 13/8/7, missile 21/2/8, team_f2_soumya missile 23/7/6. Review tags are saved to `reports/team_review/`.
+
+## Update 2026-12-14 (after 12:46 UTC) — CARTOSAT_41906 replaced by the researcher in cartosat_v8
+
+- 41906 now scores all 22 objects (13 vehicle, 5 radar, 2 missile, 1 camo, 1 aerial).
+- Re-ran `code/rescore_v8_noops.py`: 16 distinct scenes, v8 labels, OPS not scored, IoU 0.3, rules unchanged. The previous output is kept as `reports/rescore_v8_noops_before41906fix.*`.
+
+  | set | P | R | F1 | F2 | MACRO7 F1 | MACRO7 F2 |
+  |---|---|---|---|---|---|---|
+  | team_f1 | .728 | .570 | .640 | .596 | .539 | .510 |
+  | team_f2 | .549 | .706 | .618 | .668 | .510 | .538 |
+
+- Radar N 25: 13/8/12. Missile N 31: 21/2/10. The 5 radars and 2 missiles of 41906 are all missed, as on v7.
+- [rescore_v8_noops_ai.md](rescore_v8_noops_ai.md) is updated. The viewer was restarted on port 8781 and now reads the new labels.
+
+## Update 2026-12-14 — deploy reference predictions scored on the new labels (researcher: keep the previous ensemble)
+
+- Predictions: `/sfs/stage2/orches_deploy_14_12/reference/expected_final/{f1,f2}`, unchanged (f2 = deploy recipe without Thomas). Labels: v8 with the fixed 41906, OPS not scored, 16 scenes, IoU 0.3.
+  - f1: P .728 / R .570 / F1 .640, MACRO7 .539
+  - f2: P .536 / R .701 / F2 .660, MACRO7 F2 .535
+- Full tables: [expected_final_v8_ai.md](expected_final_v8_ai.md).
+- Observed: the colleague deliveries have 0 boxes inside v7 Delete regions. v8 scores 112 objects whose centre lies in a v7 Delete region (77 vehicle, 30 smallvehicle, 3 camo, 2 radar; scenes 268895141, 269146541, 269146571, 25493, 268895131). The fused sets cannot find them.
+- A rebuild of the reference predictions was started and then stopped at the researcher's request. Package files unchanged; temporary outputs deleted.
