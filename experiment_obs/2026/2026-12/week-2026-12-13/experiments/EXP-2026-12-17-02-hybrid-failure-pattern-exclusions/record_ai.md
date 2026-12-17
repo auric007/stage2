@@ -128,3 +128,19 @@ After the product's cross-class merge (same cut-offs): 8 classes F1 63.5 / F2 65
 ## Open for the researcher
 
 - Adopt the supported-types list and the filters or not; switch logistic off or not; whether the merge should keep both radar and missile labels.
+
+## Researcher decision, 2026-12-17: MLRS out of missile, logistic off, merge unchanged
+
+115 test images, IoU 0.3, `labels_simple`, after the merge (one label per object), strict (boxes still drawn on MLRS count as wrong). Logistic boxes are removed before the merge.
+Cut-offs radar .05, missile .67, others deployed. Nothing has been changed in the deployed model or its config.
+
+| | P | R | F1 | F2 |
+|---|--:|--:|--:|--:|
+| missile | 50.1 → 45.2 | 51.8 → 58.3 | 51.0 → 50.9 | 51.5 → 55.1 |
+| all classes (8 → 7) | 61.3 → 61.8 | 66.0 → 69.3 | 63.5 → 65.3 | 65.0 → 67.6 |
+
+- Radar, arty do not change (radar 43.5 / 72.3 / 54.3 / 63.8). Vehicle F2 72.4 → 73.8 and camo F2 56.6 → 57.9 because logistic boxes no longer suppress theirs.
+- On the same 7 classes before and after: F1 65.0 → 65.3, F2 66.5 → 67.6. The rest of the all-class rise is logistic leaving the average.
+- Before the merge, missile F2 is 58.3 → 62.7, all classes 69.6 → 71.6.
+- With the merge kept, radar cut-off .075 instead of .05 gives radar P 50.4 R 67.5 F1 57.7 F2 63.2 and missile P 46.0 R 61.6 F1 52.7 F2 57.7; all classes F1 65.7 F2 67.9.
+- Box filters are not decided. Files: `code/decided.py`, `decided_cut.py`, `decided_075.py`; `reports/decided.txt|json`, `decided_cut.txt`, `decided_075.txt`.

@@ -132,3 +132,10 @@ Date: 2026-12-07 (~19:30 IST). Researcher: "apply this rule" for the three rules
 - Concealment stays merged into camo; Support → 00 stays ahead of Parent Class 05 → camo.
 - Data: `/sfs/data/lowres_poc/cartosat_v7` (same split and images as v6; scored train 2,109 / test 5,287; test missile 29, tank 83, camo 173). v6 kept for results already reported on it.
 - Evidence: [2026-12-07_ai.md](../2026/2026-12/week-2026-12-06/daily/2026-12-07_ai.md) 19:20 and 19:40.
+
+## D-20261217-01 - UP42 hybrid release scope: MLRS out of missile, logistic off, merge unchanged
+
+Date: 2026-12-17. Researcher: "drop MLRS from missile and switch off logistic"; the merge keeps one label when radar and missile boxes overlap.
+- MLRS is an unsupported missile type: not counted as a missile object; a missile box drawn on it counts as wrong. The model can still draw it.
+- Logistic boxes are removed before the merge. Other proposed exclusions and box filters: not decided.
+- Evidence: EXP-2026-12-17-02-hybrid-failure-pattern-exclusions `record_ai.md`.
