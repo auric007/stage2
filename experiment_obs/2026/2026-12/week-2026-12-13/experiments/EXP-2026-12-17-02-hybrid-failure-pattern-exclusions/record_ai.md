@@ -144,3 +144,19 @@ Cut-offs radar .05, missile .67, others deployed. Nothing has been changed in th
 - Before the merge, missile F2 is 58.3 → 62.7, all classes 69.6 → 71.6.
 - With the merge kept, radar cut-off .075 instead of .05 gives radar P 50.4 R 67.5 F1 57.7 F2 63.2 and missile P 46.0 R 61.6 F1 52.7 F2 57.7; all classes F1 65.7 F2 67.9.
 - Box filters are not decided. Files: `code/decided.py`, `decided_cut.py`, `decided_075.py`; `reports/decided.txt|json`, `decided_cut.txt`, `decided_075.txt`.
+
+## Radar cut-off .075 chosen by the researcher; merge rule test, 2026-12-17
+
+Researcher: the fixed merge order is not a correct way; use radar .075. 115 images, after the merge, MLRS out (strict), logistic off, missile .67, no box filters:
+radar P 50.4 R 67.5 F1 57.7 F2 63.2; missile P 46.0 R 61.6 F1 52.7 F2 57.7; all 7 classes P 62.4 R 69.4 F1 65.7 F2 67.9.
+
+Merge rule variants at the same cut-offs (radar F1 / F2, missile F1 / F2, all F1 / F2):
+
+| rule | radar | missile | all |
+|---|--:|--:|--:|
+| fixed order (current) | 57.7 / 63.2 | 52.7 / 57.7 | 65.7 / 67.9 |
+| higher score wins, radar vs missile only | 56.7 / 58.3 | 54.8 / 62.7 | 65.8 / 68.0 |
+| higher score wins, every class | 54.6 / 52.9 | 55.5 / 63.0 | 66.8 / 69.0 |
+
+- Score-based radar vs missile moves points from radar to missile (radar F2 −4.8 [−8.4, −1.6], missile F2 +5.0 [+1.7, +8.8]); all classes +0.1 [−0.2, +0.4].
+- Merge rule not changed; deployed config not changed. Files: `code/merge_rule.py`, `shipped.py`; `reports/merge_rule.txt|json`, `shipped.txt`.

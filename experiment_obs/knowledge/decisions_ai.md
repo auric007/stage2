@@ -139,3 +139,4 @@ Date: 2026-12-17. Researcher: "drop MLRS from missile and switch off logistic"; 
 - MLRS is an unsupported missile type: not counted as a missile object; a missile box drawn on it counts as wrong. The model can still draw it.
 - Logistic boxes are removed before the merge. Other proposed exclusions and box filters: not decided.
 - Evidence: EXP-2026-12-17-02-hybrid-failure-pattern-exclusions `record_ai.md`.
+- Addendum 2026-12-17: radar cut-off .075 (researcher). The researcher does not consider the fixed radar-over-missile order correct; replacement rule not decided (tested in the same record).
