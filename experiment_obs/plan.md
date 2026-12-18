@@ -4,7 +4,7 @@ Updated: 2026-10-13 (Asia/Kolkata).
 
 ## Research goal
 
-To be defined by the researcher. No research objective or baseline has been supplied.
+
 
 ## Questions and hypotheses
 
