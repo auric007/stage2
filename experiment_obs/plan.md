@@ -5,7 +5,6 @@ Updated: 2026-10-13 (Asia/Kolkata).
 ## Research goal
 
 
-
 ## Questions and hypotheses
 
 Add the main questions, motivation and links to related evidence here.
