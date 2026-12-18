@@ -8,7 +8,6 @@ Updated: 2026-10-13 (Asia/Kolkata).
 ## Questions and hypotheses
 
 Add the main questions, motivation and links to related evidence here.
-
 ## Success criteria and constraints
 
 Define measurable outcomes, dataset/evaluation requirements, time or GPU budget,
