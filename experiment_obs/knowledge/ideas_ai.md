@@ -17,3 +17,7 @@ Proposed: radar precision is the bottleneck (66 boxes on no object at threshold 
 
 ## I-20261014-05 - Sensor experiment arm B
 Proposed, waiting on re-collected imagery for the 40 selected images (EXP-2026-09-24-01).
+
+## Idea 2026-12-17 - What makes the model say missile: canister, chassis or surroundings (not started)
+
+Counterfactual crops on loaded vs empty launchers and on vehicles called missile: hide the background, hide the object, hide the canister half / cab half, paste launchers into sites without missiles; measure the missile score. Then sliding occlusion maps, a linear probe Is_Empty Yes vs No on box features (split by image), Grad-CAM only as illustration. Final test: retrain with empty launchers labelled vehicle. Evidence so far: daily 2026-12-17.

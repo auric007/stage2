@@ -244,3 +244,30 @@ Scope and filters of D-20261217-02, radar .075, missile .67, logistic off, 115 i
 - The earlier quick test (−45 vehicles) also dropped vehicles next to tank boxes that were later removed; this rule does not.
 - Without the tank 7 m filter: tank 72.0 / 77.9 / 74.8 / 76.7, all 67.9 / 70.5. Filter kept as accepted.
 - Evaluation only; the deployed merge and config are not changed.
+
+## Missile objects with Is_Empty Nil / Yes dropped (researcher request, 2026-12-17)
+
+On top of the tank-beats-vehicle table. 60 of 327 counted missiles: Nil 19 (1 found), Yes 41 (19 found). `code/final_empty.py`, `reports/final_empty.txt|json`. A missile box on a dropped object counts as wrong.
+
+| | missile P / R / F1 / F2 | TP / FP / FN | all 7 F1 / F2 |
+|---|---|---|---|
+| before | 50.1 / 60.2 / 54.7 / 57.9 | 197 / 196 / 130 | 68.0 / 70.5 |
+| Nil + Yes dropped | 45.0 / 66.3 / 53.6 / 60.6 | 177 / 216 / 90 | 68.0 / 70.7 |
+| Nil dropped | 49.9 / 63.6 / 55.9 / 60.3 | 196 / 197 / 112 | 68.1 / 70.7 |
+| Yes dropped | 45.3 / 62.2 / 52.4 / 57.9 | 178 / 215 / 108 | 67.9 / 70.6 |
+
+- Relabelled vehicle instead of dropped (Nil + Yes): missile the same, vehicle 69.1 / 76.9 / 72.8 / 75.2, all 68.0 / 70.5.
+- Evaluation only; export_images2x still has these 60 objects in gt_counted.
+
+## Is the size pattern real? (2026-12-17)
+
+Researcher asked whether the size lines for radar and missile are true. Lengths recomputed from the labels; `code/size_check.py`, `reports/size_check.txt`. Ranges are 95 % image bootstraps.
+
+| | short missed | longer missed | difference, points | same images only, odds ratio |
+|---|--:|--:|--:|--:|
+| radar, 11 m or shorter | 31 / 60 (52 %) | 36 / 186 (19 %) | 32 [16, 47] | 3.7 (28 images) |
+| missile, 11.5 m or shorter | 40 / 68 (59 %) | 90 / 259 (35 %) | 24 [6, 45] | 4.3 (11 images) |
+
+- Radar: misses fall steadily with length (67 % up to 9 m, 48 % 9–10, 41 % 10–11, 16–29 % above).
+- Missile: the effect is mostly below 10 m, 20 / 23 missed; 10–11.5 m is 20 / 45 (44 %) against 35 % for longer ones. 6 of the 40 short misses are right boxes deleted by the box filters (missile under 10 m).
+- Missile by function: non-launchers 22 / 28 short and 18 / 23 long, no size effect. Launchers 18 / 40 short and 72 / 236 long, +14 points [−10, +41], not established.
