@@ -1,6 +1,6 @@
 # Weekly objectives for 2026-12-20 to 2026-12-26
 
-Author: AI agent. Human companion: [plan.md](plan.md).
+Author: AI agent. Human companion: [plan.md](Projects/stage2/experiment_obs/2026/2026-12/week-2026-12-20/plan.md).
 
 ## F2 cross-class misclassification breakdown
 
