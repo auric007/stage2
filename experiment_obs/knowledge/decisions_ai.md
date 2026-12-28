@@ -149,3 +149,14 @@ Date: 2026-12-17. Researcher's list after the failure-pattern study.
 - Box filters accepted: missile < 10 m; arty if overlapping vehicle scores higher; camo < 7 m or overlapping vehicle higher; tank < 7 m or overlapping arty higher; vehicle < 5 m or overlapping tank higher.
 - Evidence: EXP-2026-12-17-02-hybrid-failure-pattern-exclusions `record_ai.md`. Deployed config not changed yet.
 - Addendum to D-20261217-02, 2026-12-17: in the merge, tank beats vehicle on the same object (researcher). Radar > missile > arty > logistic order otherwise unchanged; the rest still by score.
+
+## D-20261228-01 - next training line: up42_complete labels remapped (MLRS+ballistic→missile, SPA→tank); all 983 scenes new, no split
+
+Date: 2026-12-28. Researcher, after the distribution check of `/sfs/data/up42_complete_prepared_2026-12-28`:
+"do not consider any images for train and test. as of now everything is a new image." and "for the next training, put mlrs and ballistic under missile in label_simple and spa under tank."
+- **All-new stance:** prior benchmark membership (Train 359 / Test1 44 / Test2 72 / held-out) is ignored for this line; no train/test split exists; scene placement is a later researcher decision (incl. the 2 new MLRS-bearing HR scenes and the 141 new scenes overlapping benchmark footprints).
+- **Label rules (labels_simple, source = up42_complete_prepared_2026-12-28):** fine label MLRS → missile (any Parent Class); class ballistic → missile; fine labels SPATracked/SPAWheeled/PLC → tank (true SPA only — confirmed via question tool; the 141 PC-11 structures → untrained `structure`, consistent with D-20261123-01); untrained aerial/radome/concealment stay in the files.
+- Fine-label priority over camo state: camo-netted SPA (235) → tank and camo-netted MLRS (7) → missile, like MLRS under any parent class.
+- **Scope note / open tension:** D-20261217-01 keeps MLRS out of missile for the deployed hybrid's release scoring ("a missile box drawn on it counts as wrong"). Today's rule folds MLRS into missile for the NEXT TRAINING's labels. Training labels and release-scope GT now differ on MLRS; reconcile before the new line is evaluated against release criteria.
+- Built: `data/derived/up42c_remap_v1/` (978 scenes, 70,903 objects, 8 trained + 4 untrained classes) by EXP-2026-12-28-01-up42c-label-remap.
+- Evidence: [EXP-2026-12-28-01 record_ai.md](../2026/2026-12/week-2026-12-27/experiments/EXP-2026-12-28-01-up42c-label-remap/record_ai.md), [2026-12-28_ai.md](../2026/2026-12/week-2026-12-27/daily/2026-12-28_ai.md).
