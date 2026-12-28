@@ -26,17 +26,25 @@ Status: **completed** (label build only — no training started).
   - untrained classes: **kept in labels_simple** (aerial, radome, concealment — and now
     structure); the training builder filters when creating the YOLO data set.
 
+- **2026-12-28, later same day (correction).** After seeing the first build's side-effect
+  note, the researcher corrected: "for all the instance which are marked under pc05
+  irrespective of their fine/class name should be under camo only" — rule R0 added, the
+  build re-run, and the first build's numbers superseded (nothing had consumed them).
+
 ## Question and design
 
 - Build the `labels_simple` training label set for the next stage-2 training line from
   the complete 983-scene UP42 delivery, with the researcher's class folding.
 - Remap rules (applied per object; fine label from `labels_detailed` col 10, which is
   line-aligned with `labels_simple` — verified 0 mismatches):
-  - **R1** fine label `MLRS` → `missile` (any Parent Class — fixes 8 ballistic, 7 camo,
-    5 vehicle strays);
+  - **R0** currently class `camo` (⟺ Parent Class 05 for these families) → **stays
+    camo** — researcher correction 2026-12-28, added after the first build;
+  - **R1** fine label `MLRS` → `missile` (non-05 Parent Class — fixes 8 ballistic,
+    5 vehicle strays; the 7 camo ones stay camo);
   - **R2** simple class `ballistic` → `missile` (426 objects: DF*/YJ*/PHL*/BallisticMissile
     family);
-  - **R3** fine label `SPATracked`/`SPAWheeled`/`PLC(181)` → `tank` (757 objects);
+  - **R3** fine label `SPATracked`/`SPAWheeled`/`PLC(181)` → `tank` (522 spa-class
+    objects; the 235 camo-classed ones stay camo);
   - **R4** fine label in the PC-11 structure set → `structure` (141, untrained);
   - everything else unchanged.
 - Coordinates, line order, line count and the trailing column are untouched; only the
@@ -70,16 +78,27 @@ Status: **completed** (label build only — no training started).
 
 ## Results and failures
 
-Class counts before → after (all 978 labelled scenes, 70,903 objects):
+### Correction (2026-12-28, researcher) — supersedes the first build's fine-label priority
+
+The first build moved camo-netted weapons by fine label (235 camo SPA → tank, 7 camo
+MLRS → missile). The researcher corrected: **"all the instances which are marked under
+pc05 irrespective of their fine/class name should be under camo only."** New rule R0:
+no remap touches an object currently classed `camo`. Rebuilt same day; nothing had
+consumed the first build. Exactness note: for the MLRS/SPA/ballistic/structure
+fine-label families, current class `camo` ⟺ Parent Class 05 (resolve() routes every
+PC-05 object to camo; no other path does), so the guard implements the instruction
+exactly; fine-label-`camo` objects (RULE 0 of the source) also stay camo.
+
+**Final class counts before → after (all 978 labelled scenes, 70,903 objects):**
 
 | class | before | after | change |
 |---|--:|--:|---|
-| vehicle | 30,955 | 30,950 | −5 (MLRS strays) |
+| vehicle | 30,955 | 30,950 | −5 (non-camo MLRS strays, PC 00) |
 | smallvehicle | 15,415 | 15,415 | — |
-| camo | 8,403 | 8,161 | −242 (226 SPATracked + 9 SPAWheeled + 7 MLRS, all camo-netted PC-05 objects) |
+| camo | 8,403 | 8,403 | **— (PC 05 keeps camo)** |
 | logistic | 4,684 | 4,684 | — |
-| tank | 3,092 | 3,849 | +757 (522 spa + 235 camo-classed SPA) |
-| missile | 2,714 | 3,152 | +438 (426 ballistic + 12 MLRS strays) |
+| tank | 3,092 | 3,614 | +522 (spa-class SPA only) |
+| missile | 2,714 | 3,145 | +431 (426 ballistic + 5 vehicle-MLRS) |
 | radar | 1,831 | 1,831 | — |
 | arty | 1,278 | 1,278 | — |
 | aerial | 695 | 695 | untrained, kept |
@@ -89,13 +108,19 @@ Class counts before → after (all 978 labelled scenes, 70,903 objects):
 | ballistic | 426 | 0 | → missile |
 | structure | 0 | 141 | new untrained class |
 
-- **Side effect to be aware of:** 235 camo-netted SPA guns (Parent Class 05 → currently
-  `camo`) become `tank`, and 7 camo-netted MLRS become `missile`. This follows the
-  researcher's fine-label-priority rule (weapon identity over camo state), the same way
-  MLRS-under-camo → missile. If camo should win for SPA, R3 must be restricted to
-  currently-`spa` rows only — one-line change, say the word.
-- 100 of 978 scenes touched by at least one rule.
-- No failures. The two `structure` scope questions were resolved before the build.
+- 96 of 978 scenes touched (the first build had touched 100; 4 scenes whose only
+  changes were camo objects are now untouched).
+- MLRS detail after the fix: 178 already missile stay; 5 vehicle (PC 00) → missile;
+  8 ballistic (PC 07) → missile; **7 camo (PC 05) stay camo**; total 198.
+- Verification after rebuild: 70,903 rows, all 10 fields, 419/559 files; spot checks —
+  `24APR01051503-…288324` (7 camo MLRS stay camo, 19 others missile),
+  `23JAN30025217-…307430` (28 MLRS all missile), `21AUG20052915-…` (ballistic→missile,
+  spa→tank unchanged).
+
+### Superseded first-build numbers (kept for the record)
+
+First build (fine-label priority, no camo guard): camo 8,161 / tank 3,849 (+757) /
+missile 3,152 (+438) / 100 scenes touched — replaced by the table above.
 
 ## Supporting evidence
 

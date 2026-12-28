@@ -6,8 +6,8 @@ Moved here on 2026-10-14 from `state.md` under the human/AI authorship rule (con
 ## Update — 2026-12-28 (Claude): next training line = up42_complete (983 scenes, all new)
 
 - **New dataset intake:** `/sfs/data/up42_complete_prepared_2026-12-28` (983 scenes: HR 422 new 0.15–0.49 m, LR 561 = benchmark + 26 new; 70,903 objects; distribution logged in [2026-12-28_ai.md](2026/2026-12/week-2026-12-27/daily/2026-12-28_ai.md)).
-- **Researcher decision (D-20261228-01):** all scenes are new images — no train/test consideration; labels remapped for the next training: MLRS + ballistic → missile, true SPA → tank (PC-11 structures → untrained `structure`).
-- **Ready:** `data/derived/up42c_remap_v1/` (978 labelled scenes, 8 trained classes + 4 untrained, native px). No split, no training started. [EXP-2026-12-28-01](2026/2026-12/week-2026-12-27/experiments/EXP-2026-12-28-01-up42c-label-remap/record_ai.md).
+- **Researcher decision (D-20261228-01):** all scenes are new images — no train/test consideration; labels remapped for the next training: MLRS + ballistic → missile, true SPA → tank (PC-11 structures → untrained `structure`); **Parent Class 05 objects stay camo irrespective of fine label** (same-day correction).
+- **Ready:** `data/derived/up42c_remap_v1/` (978 labelled scenes, 8 trained classes + 4 untrained, native px). Counts: vehicle 30,950 · smallvehicle 15,415 · camo 8,403 · logistic 4,684 · tank 3,614 · missile 3,145 · radar 1,831 · arty 1,278 (+ untrained aerial 695, concealment 483, radome 264, structure 141). No split, no training started. [EXP-2026-12-28-01](2026/2026-12/week-2026-12-27/experiments/EXP-2026-12-28-01-up42c-label-remap/record_ai.md).
 - Deployed line unchanged (HYBRID v2, Test116, 02_11 labels). Note the MLRS scope tension with D-20261217-01.
 
 ## Update — 2026-11-23 19:25 IST (Claude)
