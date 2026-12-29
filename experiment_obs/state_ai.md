@@ -58,3 +58,9 @@ Moved here on 2026-10-14 from `state.md` under the human/AI authorship rule (con
 
 ## Update — 2026-11-25 12:35 IST (Claude): lowres_poc training line
 - New split `/sfs/data/lowres_poc` (136 LR test scenes): v1 [EXP-2026-11-23-01](2026/2026-11/week-2026-11-22/experiments/EXP-2026-11-23-01-lowres-poc-train/record_ai.md) ensemble MICRO 59.7 / MACRO 45.1 → v2 [EXP-2026-11-24-01](2026/2026-11/week-2026-11-22/experiments/EXP-2026-11-24-01-lowres-poc-v2/record_ai.md) (confusion-aware loss, radar/missile oversampling) 60.9 / 45.1; radar 58.9, missile 48.4. Not comparable with test_80; deployment (HYBRID v2) unchanged.
+
+## Update — 2026-12-29 17:00 IST (Claude): GSD transferability study complete
+
+- **Exp [EXP-2026-12-28-02](../2026/2026-12/week-2026-12-27/experiments/EXP-2026-12-28-02-gsd-ablation-study/record_ai.md)** complete: all 8 Phase-1 arms + Phase-2 (P2A/P2B/P2F, supplementary P2E/P2G). Scope `0.30–0.80 m` GSD, 8 classes, `up42c_remap_v1`.
+- **Answers for analysts:** uniform-GSD collection is not required for `vehicle`/`camo` (safe to 0.60–0.80 m with real LR training); `smallvehicle` good to ~0.55–0.60 m; `radar`/`logistic`/`artillery`/`tank`/`missile` have an optical/real-LR cliff and need human review/coarse taxonomy above ~0.60 m. Use 0.30 m grid for multi-GSD models; metadata-GSD routing at 0.45 m (HR `<0.45`, LR `≥0.45`) is the strongest deployable option (All 41.3 MACRO / 57.0 wMICRO); best single generalist is 50% real-LR mix (`E5b` 34.8/51.8). Synthetic-only HR (`E3`/P2B) is not a substitute for real LR scenes.
+- Evidence: [findings_ai.md](knowledge/findings_ai.md) F-20261229-01/02; artifacts `/sfs/stage2/artifacts/EXP-2026-12-28-02-gsd-ablation-study/`.

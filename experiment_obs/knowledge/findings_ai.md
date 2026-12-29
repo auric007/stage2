@@ -47,3 +47,22 @@ Evidence: [EXP-2026-12-17-02](../2026/2026-12/week-2026-12-13/experiments/EXP-20
 
 Final scope D-20261217-02, 115 scenes, IoU 0.3, 611 missed radar / missile / arty / camo / tank objects. 187 had a correct box that the merge or a filter deleted (tank 106 of 202). 157 are found by none of 25 single models.
 Tank, arty and camo misses concentrate in a few images; radar misses are small (≤ 11 m: 31 / 60) generic radars. Evidence: EXP-2026-12-17-02 `record_ai.md`.
+
+## F-20261229-01 - GSD gap is real for small/rare classes; real LR data or GSD-routed specialists are required
+
+Status: current; equal-budget 240-scene arms, `EXP-2026-12-28-02` (`record_ai.md`). Scope `0.30–0.80 m` optical GSD, 8 trained classes, IoU 0.30 ValCal.
+- Uniform real (`E4`) keeps MACRO flat B1→B4 (34.4→34.7) but wMICRO drops 54.4→42.6 and it still trails LR-only specialist `E2` by 9.6 MACRO on B3.
+- Best single generalist = 50% real-LR mix `E5b` (All 34.8 / 51.8; B4 35.9 / 44.9); 15% LR `E5a` (36.4 B4 MACRO) loses wMICRO/precision overall (46.0).
+- Metadata-GSD routing at 0.45 m (`E1` `<0.45`, `E2` `≥0.45`) gives All 41.3 / 57.0, SD 42.8 / 57.2 at 1× inference.
+- Pure HR MTF/downsample synthetic (`E3`) trails `E4` by 7.2 MACRO on B3; radiometry/noise/JPEG matching (`P2B`) closes 73% of the B3 gap and beats E4 wMICRO on B3/B4, but still trails E4 by 3.1 MACRO on All. Synthetic is a complement, not a replacement for real LR scenes.
+- Use the 0.30 m physical grid for multi-GSD: uniform grid `E4` beats uniform native-px `E6b` on every bucket (All 34.0 vs 30.9 MACRO). Native px only helps a same-GSD HR specialist (`E6a` B1 37.1).
+- Threshold/calibration and collapsed taxonomy do not explain the gap: 2-bin GSD thresholds gain ≤1.5 F1 on B4 (`P2A`); coarse taxonomy lifts high-GSD MACRO by ~10–19 pts (`P2G`), so above ~0.60 m route to coarse classes/top-2 + human QA.
+- Physics ceiling (`P2E`): Quality 02/03 scenes have 1.8–2.3× lower recall than Quality 01; short side `<2.2 m` drops ~20–30 recall pts at B4. Per-class floors: vehicle/camo safe to 0.60–0.80 m with real LR data; smallvehicle ~0.55–0.60 m; radar/logistic/artillery ≤~0.50–0.55 m; tank/missile/arty need real LR examples and review.
+- Site-disjoint slice closely tracks All for every arm; conclusions are not driven by site overlap.
+
+## F-20261229-02 - Stage-2 GSD-ablation class sensitivity: what survives LR and what needs special handling
+
+Status: current, equal-budget arms (`EXP-2026-12-28-02` Table 3).
+- **vehicle, camo** transfer to 0.60–0.80 m when training has real LR data (B4 F1 ~58–64; camo HR-only ~43).
+- **smallvehicle** degrades stepwise (B1 73–77 → B4 30–53); real-LR mix (`E5b` 53.2) and `E2` (51.8) best preserved.
+- **tank, artillery, missile, radar, logistic** are the GSD-cliff classes (B4 F1 3–45, mostly <25); rare classes have small B4 n (43–93) and ±10 pt uncertainty. `tank`/`arty` need real LR examples; `radar`/`logistic` remain the weakest classes at all GSDs.
